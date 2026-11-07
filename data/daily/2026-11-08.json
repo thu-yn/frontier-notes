@@ -1,0 +1,478 @@
+{
+  "date": "2026-11-08",
+  "editor_note": "读完这批论文，我最关心的是：省掉一段计算或一份表示以后，究竟保住了什么。Coca-Cola 用下一步动作约束工具输出压缩，细胞扰动预测的审计则提醒我们，低秩表示保住平均分，也可能把外推能力卡住。今天我会先点开量子纠错距离认证那篇，把“还没找到更短的错误”与“已经证明最短”分清楚，这个习惯很适合带回自己的实验。新闻里的数据中心场址交易和浏览器语音演示，也把算力成本的两端摆在了一起：一端要把供电和建设落实，另一端先把模型缩到手边设备能跑。",
+  "math_note": {
+    "name": "埃卡特–杨低秩逼近定理",
+    "name_en": "Eckart–Young Theorem",
+    "field": "线性代数 / 矩阵逼近",
+    "one_liner": "只能留几根轴，就先留最能撑住数据的那几根。",
+    "statement": "给定实矩阵 $A\\in\\mathbb R^{m\\times n}$，令 $p=\\min(m,n)$，奇异值分解写成 $A=\\sum_{i=1}^{p}\\sigma_i u_i v_i^\\top$；其中 $u_i,v_i$ 分别是两边的单位正交方向，$\\sigma_1\\ge\\cdots\\ge\\sigma_p\\ge0$ 是这些方向上的伸缩量。若只允许保留整数 $0\\le r<p$ 个方向，截断结果 $A_r=\\sum_{i=1}^{r}\\sigma_i u_i v_i^\\top$ 就能达到最小误差：$\\min_{\\operatorname{rank}(B)\\le r}\\|A-B\\|_F^2=\\sum_{i>r}\\sigma_i^2$。这里秩是独立方向的数量，Frobenius 范数的平方就是所有矩阵元素误差的平方和；若改用衡量最坏方向放大倍数的谱范数，也有 $\\min_{\\operatorname{rank}(B)\\le r}\\|A-B\\|_2=\\sigma_{r+1}$。",
+    "origin": "1936 年，Carl Eckart 和 Gale Young 在 Psychometrika 发表这项结果，面对的是因子分析里的老问题：一张测量或得分矩阵，能不能用少量潜在因素尽量准确地解释？难点是低秩矩阵的元素彼此牵连，不能当成一堆独立未知数直接做最小二乘。他们先把矩阵变到标准形式，再判断哪些分量可以舍掉；今天常用的截断 SVD 就是这个结论的直接用法。",
+    "derivation": [
+      {
+        "math": "A=\\sum_{i=1}^{p}\\sigma_i u_i v_i^\\top,\\qquad \\|A\\|_F^2=\\sum_{i=1}^{p}\\sigma_i^2",
+        "note": "先把数据拆成互相垂直的分量。正交方向之间没有交叉项，所以总平方能量就是各个奇异值的平方相加。"
+      },
+      {
+        "math": "\\|A-B\\|_F^2=\\|(I-P)A\\|_F^2+\\|PA-B\\|_F^2\\ge\\|A\\|_F^2-\\operatorname{tr}(PAA^\\top)",
+        "note": "任选一个秩不超过 r 的近似 B，让 P 表示投影到 B 的列空间，I 是恒等变换。误差可拆成这个空间外和空间内两块；即使空间内完全拟合，空间外那块也逃不掉，tr 表示对角元素求和。"
+      },
+      {
+        "math": "w_i=\\|Pu_i\\|^2\\in[0,1],\\quad \\sum_i w_i\\le r,\\quad \\operatorname{tr}(PAA^\\top)=\\sum_i\\sigma_i^2w_i\\le\\sum_{i=1}^{r}\\sigma_i^2",
+        "note": "每个 w_i 是第 i 个方向被保留的份额。最多只有 r 份方向预算，把它们分给最大的 r 个奇异值，能留下的总能量才最多。"
+      },
+      {
+        "math": "\\|A-B\\|_F^2\\ge\\sum_{i>r}\\sigma_i^2=\\|A-A_r\\|_F^2",
+        "note": "因此任何候选都至少丢掉尾部这些能量，而直接截断恰好达到下界。这就证明了平方误差意义下的最优性。"
+      },
+      {
+        "math": "Bx=0,\\quad x\\in\\operatorname{span}(v_1,\\ldots,v_{r+1}),\\quad \\|x\\|=1\\ \\Longrightarrow\\ \\|A-B\\|_2\\ge\\|Ax\\|\\ge\\sigma_{r+1}",
+        "note": "再看最坏方向误差：r 个方向装不下一个 r+1 维空间，里面总有单位向量 x 被 B 完全压掉。A 在这片空间上的伸缩至少是第 r+1 个奇异值；截断也恰好达到这个界。"
+      }
+    ],
+    "applications": [
+      {
+        "area": "点云局部平面拟合",
+        "detail": "把邻域坐标减去中心后组成矩阵，保留前两个奇异方向得到最佳平方误差平面，第三个方向给出法向和残差。"
+      },
+      {
+        "area": "KV 缓存与特征压缩",
+        "detail": "用奇异值尾部能量估计给定秩的重建代价，再另测检索和生成质量，避免把矩阵误差最优误当任务效果最优。"
+      },
+      {
+        "area": "生物模型审计",
+        "detail": "检查细胞响应解码器是否实际上只用少数方向，帮助分辨编码器变大后究竟增加了信息，还是仍被同一个低秩出口限制。"
+      }
+    ],
+    "takeaway": "截断 SVD 最擅长保住总平方能量；一个罕见类别恰好藏在小奇异值方向上时，$\\|A-A_r\\|_F$ 很小也救不了分类结果。",
+    "viz": {
+      "type": "custom",
+      "caption": "拖动投影方向：蓝点投到橙色直线后，平方误差在绿色主轴方向达到 1，正好等于被舍掉的奇异值的平方。",
+      "html": "<div><label>投影方向 <input class=\"svd-angle\" type=\"range\" min=\"0\" max=\"180\" value=\"75\" aria-label=\"投影方向角度\"> <span class=\"svd-readout\"></span></label><canvas class=\"svd-canvas\" width=\"600\" height=\"300\" style=\"width:100%;max-width:600px;height:auto\" role=\"img\" aria-label=\"二维点集投影与低秩逼近误差\"></canvas></div>",
+      "script": "(function(){\nconst c=el.querySelector('.svd-canvas'), slider=el.querySelector('.svd-angle'), label=el.querySelector('.svd-readout');\nconst ctx=c.getContext('2d'); if(!ctx)return;\nconst alpha=25*Math.PI/180, s=Math.sqrt(2/24), pts=Array.from({length:24},(_,i)=>{const t=2*Math.PI*i/24,a=3*s*Math.cos(t),b=s*Math.sin(t);return[a*Math.cos(alpha)-b*Math.sin(alpha),a*Math.sin(alpha)+b*Math.cos(alpha)];});\nfunction line(x1,y1,x2,y2,color,width){ctx.strokeStyle=color;ctx.lineWidth=width;ctx.beginPath();ctx.moveTo(300+125*x1,150-125*y1);ctx.lineTo(300+125*x2,150-125*y2);ctx.stroke();}\nfunction dot(x,y,color,r){ctx.fillStyle=color;ctx.beginPath();ctx.arc(300+125*x,150-125*y,r,0,2*Math.PI);ctx.fill();}\nfunction draw(){const deg=Number(slider.value),t=deg*Math.PI/180,u=[Math.cos(t),Math.sin(t)];ctx.clearRect(0,0,600,300);line(-2.2,0,2.2,0,'#d7d7d7',1);line(0,-1.1,0,1.1,'#d7d7d7',1);ctx.setLineDash([5,4]);line(-1.1*Math.cos(alpha),-1.1*Math.sin(alpha),1.1*Math.cos(alpha),1.1*Math.sin(alpha),'#24845d',2);ctx.setLineDash([]);line(-1.1*u[0],-1.1*u[1],1.1*u[0],1.1*u[1],'#b56520',2);let err=0;for(const p of pts){const a=p[0]*u[0]+p[1]*u[1],q=[a*u[0],a*u[1]];err+=(p[0]-q[0])**2+(p[1]-q[1])**2;line(p[0],p[1],q[0],q[1],'#bbb',1);dot(q[0],q[1],'#b56520',2.5);dot(p[0],p[1],'#2440b3',3.5);}label.textContent=deg+'°；平方误差 '+err.toFixed(3)+'（最优值 1）';}\nslider.addEventListener('input',draw);draw();\n})();"
+    }
+  },
+  "crossover": {
+    "theory": "带架构约束的间接率失真",
+    "theory_en": "Architecture-Constrained Indirect Rate–Distortion",
+    "field": "信息论 / 任务导向压缩",
+    "era": "间接率失真源于 20 世纪的远程信源编码；本期理论论文进一步把神经表示、架构和训练损失的代价分开计算。",
+    "trigger": {
+      "title": "Operational Indirect Rate-Distortion Functions for Classification Tasks",
+      "url": "https://arxiv.org/abs/2611.07946v1"
+    },
+    "one_liner": "先写清机器要答什么，再决定点云留多少。",
+    "pc_problem": "本期研究源里的 Low-Density 3D Point Cloud Classification 提醒我们，少点数下的识别不能直接沿用稠密点云的结论；它的期刊信息指向 ICTAI 2024，本次只是 11 月 3 日上传 arXiv。这里选一个更窄的靶子：边端传输物体点云，服务器要用可替换的分类器，同时保留可解码的几何。1024 个三维 float32 点，光坐标就占 $1024\\times3\\times4=12{,}288$ 字节；朴素最远点采样（FPS）取 256 点要做约 $1024\\times256\\approx2.6\\times10^5$ 次点距离更新，这是操作量估算。只优化几何误差可能花比特保住大片平面，却丢掉区分类别的细小结构；只优化某个分类器，又可能换后端就失效。",
+    "theory_core": "把真正要知道的类别叫作 $X$，编码器看到的含噪点云叫作 $Z$，服务器给出的类别判断叫作 $\\hat X$。间接率失真问的是：在平均分类错误率不超过 $D$ 时，至少要保留多少信息，可写成 $R_{\\rm ind}(D)=\\inf_{q(\\hat x\\mid z):\\,\\mathbb E[\\mathbf1\\{X\\ne\\hat X\\}]\\le D} I(Z;\\hat X)$，其中 $q$ 是允许采用的随机映射，$I$ 是以比特计的互信息。这个渐近信息量下界不能直接当成一个物体的文件大小，编码器复杂度、离散码流和包头都要另外计算。触发论文把任务是否已知、潜在表示、神经架构与训练损失造成的差距拆成四类操作率失真函数，并在高斯混合与 CIFAR-100 上验证；它没有给真实点云提供现成最优编码器。",
+    "bridge": "映射到实验时，$Z$ 对应实际收到的点集，$X$ 对应物体标签，编码消息对应量化点坐标形成的真实字节流，$\\hat X$ 对应服务器分类器的输出。我们主动限制编码器只能做轻量打分、采样和量化，并要求码流可以还原一份几何点集，再把分类器替换掉测试；这对应理论里“固定表示与架构会付出额外码率”的部分。训练目标中的失真改为分类损失，同时给几何误差设上限，最终以真实编码长度和每类错误率画曲线。这个几何约束很关键：如果任务永远只有 40 类且边端能完成识别，直接发送类别只需至多 6 个固定长度比特，继续传点云便没有道理。",
+    "angles": [
+      {
+        "dim": "存储",
+        "idea": "先做可独立解码的基础包：保存归一化尺度、点数、量化位宽，以及选中点的量化坐标；细化包再独立加入更多点的坐标。避免发送只有拿到原始点云才能解释的点索引，并把熵编码器和所有包头一起计入大小。服务器可先读基础包分类，需要复查几何时再读细化包。",
+        "gain": "仅作载荷算账，64 点、每维 10 bit 的坐标是 $64\\times3\\times10/8=240$ 字节，比完整 float32 坐标约小 51 倍；真实压缩比会被包头、几何约束和熵分布改变，这不是相对现有点云编解码器的实验收益。",
+        "cost": "不同对象必须共享明确的坐标约定；尺度和位宽元数据不能漏算。64 点可能已经丢掉类别证据，基础包大小应由验证集上的错误率决定。"
+      },
+      {
+        "dim": "复杂度",
+        "idea": "用逐点轻量 MLP 打分加 top-k，替换每次更新所有点到采样集合距离的 FPS；覆盖不足时，在少量粗体素内各留一个点，再分配剩余名额。打分器只读局部坐标和廉价密度统计，先不引入全点对图或大型几何编码器。",
+        "gain": "固定每点特征维度后，候选选择从朴素 FPS 的 $O(nk)$ 变为逐点 $O(n)$ 打分加堆式 $O(n\\log k)$ 选择；$n=1024,k=256$ 时约 26 万次距离更新换成 1024 份打分和约 8192 次堆比较，操作种类不同，实际加速必须实测。",
+        "cost": "低点数时 MLP 和排序的常数开销可能更大，GPU 库的 top-k 实现也未必采用堆。粗体素会损伤细结构，必须同时报告 CPU 编码时间与实际 GPU 时间。"
+      },
+      {
+        "dim": "算法优化",
+        "idea": "冻结一个公开分类器，只微调小打分器，并用预算作为输入控制采样比例；用可微采样松弛和直通量化估计器跑训练。损失同时包含分类误差、熵模型估算的比特数与几何误差，推理时必须落到真采样、真取整、真编码。最后换一个未参与训练的分类器，再测试 1024、256、128 点输入与局部遮挡，检查预算策略有没有把后端和密度记死。",
+        "gain": "把“最坏类别准确率下降不超过 2 个百分点时，实际码率比相同量化器的均匀采样再低 20%”设为成功门槛；这是研究目标，现有理论没有保证这个数字。",
+        "cost": "可微松弛的码率可能与真实编码长度对不上。两个分类器若依赖不同部件，同一份小码流可能根本不存在兼顾它们的工作点。"
+      }
+    ],
+    "experiment": [
+      "第 1–2 天：纯 CPU 取 ModelNet40 的 200 个公开测试样本，跑通均匀采样、FPS、坐标量化和解码往返；先测 64/128/256 点、8/10/12 bit 的真实字节数与耗时，用一个公开 PointNet 权重记录分类基线。",
+      "第 3–5 天：接入 Learned Point Cloud Compression for Classification 官方实现，先复核一个可复现工作点；同时记录它的任务特征码流与本方案可重建几何码流的用途差别，避免拿不同约束硬比胜负。",
+      "第 2 周：在一张 24GB GPU 上冻结分类器，只微调轻量点打分器，训练数据沿用公开划分；扫描预算、几何误差上限和损失权重，保留相同编码器算量的对照。",
+      "第 3 周：锁定参数后测试未见输入密度、遮挡和另一个冻结分类器，输出真实字节数—每类准确率—编码延迟三张曲线，并把失败样例单列；全程不需要真机采集或从头预训练。"
+    ],
+    "prior_art": [
+      {
+        "title": "Learned Point Cloud Compression for Classification",
+        "url": "https://arxiv.org/abs/2308.05959",
+        "note": "2023 年已把 PointNet 与任务专用编解码结合，且有公开实现；本题只能检验额外几何可重建约束下的跨密度、跨后端代价，不能把任务感知压缩本身算作新意。"
+      },
+      {
+        "title": "MOPS-Net: A Matrix Optimization-driven Network for Task-Oriented 3D Point Cloud Downsampling",
+        "url": "https://arxiv.org/abs/2005.00383",
+        "note": "已经研究面向分类、重建和配准的可学习采样及可变下采样率；这里额外把离散码流、包头与后端迁移纳入评测，仅改采样损失不构成新组合。"
+      },
+      {
+        "title": "Learnable Semantic Water-Filling for Task-Oriented 3D Point Cloud Transmission",
+        "url": "https://signalprocessingsociety.org/publications-resources/ieee-signal-processing-letters/2026/10/learnable-semantic-water-filling-task-oriented-3d-point-cloud-transmission",
+        "note": "2026 年 10 月已有按点语义重要性分配无线传输资源的工作；此处限定为可落盘的数字几何码流和低密度后端替换测试，仍需与它的任务资源分配思路区分。"
+      }
+    ],
+    "reality_check": "最容易翻车的是把对一个分类器的过拟合叫作“语义保真”：换密度或换后端就掉点的话，省下的比特只是把未来需要的几何删掉了。"
+  },
+  "papers": [
+    {
+      "domain": "ai",
+      "title": "Harness-S: Learning from Sibling Harnesses for Generalizable Agent Training",
+      "title_zh": "Harness-S：把兄弟执行框架救回来的经验学进 Agent",
+      "url": "https://arxiv.org/abs/2611.04277",
+      "hf_url": "https://huggingface.co/papers/2611.04277",
+      "authors": "Kangning Zhang、Wenxiang Jiao、Bowen Fang 等",
+      "affiliation": "Shanghai JiaoTong University",
+      "upvotes": 63,
+      "one_liner": "救场可以靠框架，学到的本事要带得走。",
+      "summary_zh": "Harness-S 先造一池擅长修不同错误的执行框架，只有基础框架下整组尝试都失败时，才调用这些“兄弟框架”重新采样，把救回来的轨迹用于强化学习。它在 AppWorld、SWE-Gym 和 DBBench 上检查了一个关键问题：训练后的策略回到原来的框架，提升是否还在。作者报告提升能够迁移；不过路由还要依赖行为画像和多模型投票，执行器尝试次数相同，并不代表所有额外计算都免费。",
+      "tags": [
+        "Agent",
+        "强化学习",
+        "执行框架"
+      ]
+    },
+    {
+      "domain": "ai",
+      "title": "Tools Need Not Speak in Text: Latent Context Compression for Agents",
+      "title_zh": "工具输出也能压成潜在 token：为下一步动作保留信息",
+      "url": "https://arxiv.org/abs/2611.06500",
+      "hf_url": "https://huggingface.co/papers/2611.06500",
+      "authors": "Yuetong Liu、Zhehao Zhou、Yitong Zhang 等",
+      "affiliation": "Tsinghua University",
+      "upvotes": 2,
+      "one_liner": "压缩目标可以是下一步做对，而不是原文复述。",
+      "summary_zh": "Coca-Cola 把冗长工具返回压成连续潜在 token，直接放进 Agent 的输入嵌入空间，并让压缩前后的下一步动作分布保持一致。作者在四个问答基准、两个模型家族上报告 token 消耗下降 70.01%–89.24%，端到端耗时下降 24.45%–55.97%，任务分数也有提升。这个接口需要访问模型嵌入，压缩内容也不再像文本摘要那样能直接检查，接入成本和可审计性都得算进去。",
+      "tags": [
+        "Agent",
+        "上下文压缩",
+        "潜在表示"
+      ]
+    },
+    {
+      "domain": "ai",
+      "title": "Signed but Steerable: Measuring and Closing the Text-Vector Integrity Gap in Offline Retrieval-Augmented Generation",
+      "title_zh": "签名知识包仍可能被向量带偏：离线 RAG 的完整性缺口",
+      "url": "https://arxiv.org/abs/2611.06498",
+      "hf_url": "https://huggingface.co/papers/2611.06498",
+      "authors": "Georgios Feretzakis、Alexandros Papaspyridis",
+      "affiliation": "securagen.ai P.C.",
+      "upvotes": 2,
+      "one_liner": "文本签过名，向量也得对得上。",
+      "summary_zh": "离线检索增强生成（RAG）常把文本和预计算向量打包签名，但签名只确认发布者，并不确认向量确实表达了对应文本。论文展示了带余弦容差的向量复算仍会留下排序操纵空间；在 57,638 篇文档的 FAISS 乘积量化索引里，全部通过审计的篡改向量仍让攻击文档在 25% 的目标查询中排第一。作者转而校验量化码，并由验证端处理边界歧义；常见浮点与 INT8 推理跨平台、跨批量不完全一致，是这套完整性协议必须正面处理的条件。",
+      "tags": [
+        "RAG",
+        "向量检索",
+        "完整性验证"
+      ]
+    },
+    {
+      "domain": "ai",
+      "title": "Multi-layer Indexer: Overlapping Selection and Attention in DeepSeek Sparse Attention",
+      "title_zh": "Multi-layer Indexer：让稀疏注意力的选点与计算重叠",
+      "url": "https://arxiv.org/abs/2611.03768",
+      "hf_url": "https://huggingface.co/papers/2611.03768",
+      "authors": "Serdarcan Dilbaz、Arjun Krishna、Kiran Kamble 等",
+      "affiliation": "Writer",
+      "upvotes": 4,
+      "one_liner": "稀疏之后，找谁来算反而成了瓶颈。",
+      "summary_zh": "DeepSeek 稀疏注意力每层都要先扫描缓存、选出 2048 个 token，长上下文下这次扫描本身会拖慢解码。MLI 利用相邻层选择高度相似的现象，让注意力先用上一索引层的选择，本层索引与注意力并行，不需要重训或新增权重。与 IndexCache 组合、同样保留一半索引层时，作者报告在 DeepSeek-V3.2 上最高再快 14.5%；准确率与 IndexCache 相差数个百分点以内，不能把它看成严格无损替换。",
+      "tags": [
+        "稀疏注意力",
+        "推理加速",
+        "SGLang"
+      ]
+    },
+    {
+      "domain": "ai",
+      "title": "Reducing Representational Interference in Retrieval Embeddings with Trainable Prefix Tokens",
+      "title_zh": "在检索嵌入前加可学习前缀，减少无关信息干扰",
+      "url": "https://arxiv.org/abs/2611.07298",
+      "hf_url": "https://huggingface.co/papers/2611.07298",
+      "authors": "Seongtae Hong、Youngjoon Jang、Jungseob Lee 等",
+      "affiliation": "NLP & AI - Korea University",
+      "upvotes": 6,
+      "one_liner": "给无用信号留个位置，主向量可能更清净。",
+      "summary_zh": "这项方法在文本前加上可学习的 [DUMP] token，沿用原来的池化方式和检索对比损失，让额外位置参与编码训练。作者在编码器型、解码器型嵌入模型及长上下文检索上观察到稳定改善，并分析了低信息 token 的激活和注意力变化。改动很小，但论文讨论的是训练后的表示改善，不能据此假定给任何现成模型直接塞几个 token 就会变好。",
+      "tags": [
+        "文本嵌入",
+        "检索",
+        "前缀 token"
+      ]
+    },
+    {
+      "domain": "ai",
+      "title": "VisSearch-Bench: Evaluating Long Horizon Visual Search in Multimodal Agents",
+      "title_zh": "VisSearch-Bench：视觉搜索难在跨步骤串起证据",
+      "url": "https://arxiv.org/abs/2611.04894",
+      "hf_url": "https://huggingface.co/papers/2611.04894",
+      "authors": "ZhengXian Wu、Qianhao Nie、Zhuohong Chen 等",
+      "affiliation": "Ant Group",
+      "upvotes": 20,
+      "one_liner": "认出第一张图，离把整件事查清还很远。",
+      "summary_zh": "VisSearch-Bench 用 204 道人工编写任务，考察 Agent 能否在多次搜索中追踪图像细节、对象关系和外部证据，而不是认出一个对象后全靠文本查答案。基准同时给出完整成功率与过程得分，覆盖 7 个主领域、25 个子领域。16 个多模态模型里，最好的系统完整解出 26.47%；这个结果更像视觉证据管理的压力测试，还不足以代表所有日常图片搜索的成功率。",
+      "tags": [
+        "多模态 Agent",
+        "视觉搜索",
+        "Benchmark"
+      ]
+    },
+    {
+      "domain": "ai",
+      "title": "Towards Real-Time Full-Waveform LiDAR Transformers via Intensity-Guided Token Reduction and Physics-Aware Augmentation",
+      "title_zh": "全波形激光雷达 Transformer：按回波结构删减计算",
+      "url": "https://arxiv.org/abs/2611.07613",
+      "hf_url": "https://huggingface.co/papers/2611.07613",
+      "authors": "Kotaro Oishi、Kazuma Ikeda、Ryosei Hara 等",
+      "upvotes": 5,
+      "one_liner": "删的是冗余回波 token，物理结构得留下。",
+      "summary_zh": "全波形激光雷达会保存一束光的完整回波直方图，弱反射和多次回波都在里面，计算量也比只处理三维坐标更大。FWL-ToPM 按强度分布剪除、合并冗余 token，FWLAug 则在增强时保留单束回波的飞行时间结构与视锥几何。作者在 Ghost-FWL 上报告超过 8 倍加速和接近 9 个百分点的 F1 提升，并公开代码及未见场景测试集；这些收益对应全波形输入，不能直接套到普通 XYZ 点云上。",
+      "tags": [
+        "激光雷达",
+        "Token 剪枝",
+        "物理约束"
+      ]
+    },
+    {
+      "domain": "embodied",
+      "title": "Failure Prediction and Classification in Vision-Language-Action Models Via Calibrated Latent Probing",
+      "title_zh": "VLA-Tug：用经过校准的潜层探针提前识别操作失败",
+      "url": "https://arxiv.org/abs/2611.08425v1",
+      "authors": "Michal P. Podolinsky、Yunhao Yang、Daniel Little 等",
+      "one_liner": "报警分数先校准，再谈能不能放心用。",
+      "summary_zh": "VLA-Tug 在视觉—语言—动作模型（VLA）的中间特征上接轻量探针，既预测将要失败，也判断失败类型，训练重点放在失败发生前的轨迹段。作者发布 3180 段带标注操作片段；相同误报率下，早期识别优于最强学习式基线，未见任务测试中误报与漏报边界在最高 86% 的运行里仍成立，对照方法最高为 21%。这个比例也说明，分布变化后的校准有效性仍要逐场景检查，论文没有给所有新任务兜底。",
+      "tags": [
+        "VLA",
+        "失败检测",
+        "校准"
+      ]
+    },
+    {
+      "domain": "quantum",
+      "title": "Certifying quantum code and circuit distances at scale",
+      "title_zh": "大规模认证量子纠错码与纠错电路的真实距离",
+      "url": "https://arxiv.org/abs/2611.08247v1",
+      "authors": "Bin Cheng、Naixu Guo、Feng Pan",
+      "one_liner": "找到一个坏例子是上界，排除更坏情况才叫认证。",
+      "summary_zh": "量子纠错距离衡量至少需要多少个错误才会造成无法察觉的逻辑错误，很多启发式搜索只能找到它的上界。作者用一种把求和换成最小值等运算的代数表示，结合动态规划、剪枝与匹配的上下界，对最高 31,200 个量子比特的编码实例给出精确认证。对 26 篇近期论文的审计在 10 篇中发现高估或不紧的上界；其中 IBM two-gross 的标准调度电路距离被认证为 16，而非原先假定的 18。这里的规模是经典算法认证的编码规模，具体结论仍取决于所用电路与故障模型。",
+      "tags": [
+        "量子纠错",
+        "距离认证",
+        "电路调度"
+      ]
+    },
+    {
+      "domain": "bio",
+      "title": "A low-rank decoder bottleneck bounds reliability in foundation-model perturbation prediction",
+      "title_zh": "细胞扰动预测的低秩解码瓶颈：平均分之外怎样看可靠性",
+      "url": "https://arxiv.org/abs/2611.05849v1",
+      "authors": "Zheyu Zhang、Yuanhao Huang、Fan Feng 等",
+      "one_liner": "前面换大模型，后面可能还是同一个窄出口。",
+      "summary_zh": "这篇审计检查 STATE 的状态转移解码器，覆盖三种编码器和四个细胞系的基因抑制实验；基因抑制是在观察“把某个基因关小一点”会怎样改变细胞响应。把第一层注意力输出投影到 4–32 个固定方向，平均扰动响应相关性仍能保住，显示出口的有效维度很低。作者再用预测响应到最近训练响应的距离衡量置信度，与实际预测质量的 Spearman 相关强度平均为 0.81；它提供了实用筛查信号，但还不是对未见生物机制的正确性保证。",
+      "tags": [
+        "细胞模型",
+        "扰动预测",
+        "低秩瓶颈"
+      ]
+    },
+    {
+      "domain": "chip",
+      "title": "OpenRDMA: A GPU-Native Multi-Path Reliable RDMA Transport Architecture",
+      "title_zh": "OpenRDMA：用 8 字节请求减轻 GPU 发起通信的负担",
+      "url": "https://arxiv.org/abs/2611.07559v1",
+      "authors": "Ziheng Ji、Chunyu Liu、Weihao Peng 等",
+      "one_liner": "让网卡补齐通信请求，别让 GPU 忙着填表。",
+      "summary_zh": "RDMA 是让机器间直接搬运内存数据的通信方式，OpenRDMA 想减轻 GPU 发起这类操作时的控制开销：GPU 只发送 8 字节令牌，FPGA 网卡按预配置上下文还原完整工作队列项。设计还支持逐包多路径与乱序到达，快速数据搬运由网卡处理，复杂超时和恢复策略仍交给 CPU 软件。论文明确说 FPGA 原型仍在实现，因此目前适合读架构取舍，还不能据此认定已经交付了可部署的高速网卡。",
+      "tags": [
+        "RDMA",
+        "FPGA",
+        "GPU 网络"
+      ]
+    }
+  ],
+  "repos": [
+    {
+      "domain": "ai",
+      "name": "vercel-labs/agent-browser",
+      "url": "https://github.com/vercel-labs/agent-browser",
+      "language": "Rust",
+      "stars": 46767,
+      "stars_today": "180",
+      "one_liner": "给浏览器操作留一份紧凑、可定位的页面快照。",
+      "summary_zh": "agent-browser 是面向 Agent 的 Rust 浏览器 CLI，把页面变成带元素引用的可访问性树，再通过引用执行点击、填写和读取。浏览器会话能跨命令保留，适合做网页任务和失败回放；页面跳转或 DOM 变化后要重新取快照，旧引用不能当永久选择器。"
+    },
+    {
+      "domain": "ai",
+      "name": "cloudflare/security-audit-skill",
+      "url": "https://github.com/cloudflare/security-audit-skill",
+      "language": "JavaScript",
+      "stars": 65598,
+      "stars_today": "2,088",
+      "one_liner": "审计的产物应该是有证据的记录。",
+      "summary_zh": "Cloudflare 把单仓库安全审计拆成摸底、覆盖检查、候选验证和独立核验，最终输出符合 schema 的发现记录与报告。它保留已确认、待验证和已否定三类状态，适合检查自己的 Agent 工具链；这是一套需要支持工具调用和并行执行的工作流，模型成本与运行隔离条件都要考虑。"
+    },
+    {
+      "domain": "ai",
+      "name": "meta/astryx",
+      "url": "https://github.com/meta/astryx",
+      "language": "TypeScript",
+      "stars": 14434,
+      "stars_today": "185",
+      "one_liner": "组件、主题和文档一起交给写界面的 Agent。",
+      "summary_zh": "Astryx 是 Meta 开放的 React 设计系统，提供组件、主题、模板与能查询组件文档的 CLI；消费方可以直接用预构建 CSS，也能取出组件源码自行维护。它面向人与编码 Agent 共用同套约定，目前仍是 Beta，要求 React 19 及以上，接入旧项目先核对依赖。"
+    },
+    {
+      "domain": "ai",
+      "name": "milind-soni/OpenMausBot",
+      "url": "https://github.com/milind-soni/OpenMausBot",
+      "language": "TypeScript",
+      "stars": 16890,
+      "stars_today": "1,986",
+      "one_liner": "把已有 Agent 装进聊天界面，执行引擎还得自己带。",
+      "summary_zh": "OpenMausBot 用 Electron 做多联系人式 Agent 界面，每个机器人可接本机安装的编码代理、独立会话和云桌面或本地虚拟机。会话与配置主要保存在本机，适合研究个人助手的交互和执行过程；实际调用的模型、外部应用与电脑环境仍各有自己的依赖和费用。"
+    },
+    {
+      "domain": "ai",
+      "name": "astral-sh/ruff",
+      "url": "https://github.com/astral-sh/ruff",
+      "language": "Rust",
+      "stars": 50958,
+      "stars_today": "350",
+      "one_liner": "实验脚本越长，越该把基础检查变成随手动作。",
+      "summary_zh": "Ruff 用 Rust 实现 Python 静态检查和格式化，能把常见导入整理、代码风格检查与部分自动修复放进同一套配置。适合维护多份训练、数据处理和评测脚本的研究仓库；它能省掉不少维护摩擦，数值结果和实验逻辑仍要靠运行验证。"
+    },
+    {
+      "domain": "ai",
+      "name": "prometheus/prometheus",
+      "url": "https://github.com/prometheus/prometheus",
+      "language": "Go",
+      "stars": 67432,
+      "stars_today": "325",
+      "one_liner": "先把延迟和资源占用记下来，再聊系统优化。",
+      "summary_zh": "Prometheus 定期抓取带标签的时间序列，用 PromQL 查询并按规则告警，适合给推理服务接入请求延迟、队列长度和缓存指标。GPU 细项需要额外 exporter 提供；标签要控制维度，把每个请求 ID 都做成标签会迅速抬高存储和查询成本。"
+    },
+    {
+      "domain": "ai",
+      "name": "dsx-ai-factory/nvke",
+      "url": "https://github.com/dsx-ai-factory/nvke",
+      "language": "Go",
+      "stars": 532,
+      "stars_today": "125",
+      "one_liner": "GPU 集群管理可以先在模拟机器上看清流程。",
+      "summary_zh": "NVKE 是用于自有 NVIDIA GPU 基础设施的 Kubernetes 管理平面，为租户创建各自独立的工作负载集群，并管理节点池与生命周期。仓库提供不用 GPU 的本地模拟入口；当前处于预览阶段，真实基础设施提供方只支持 NICo，管理平面的升级、备份和访问保护也有明确限制。"
+    }
+  ],
+  "news": [
+    {
+      "domain": "chip",
+      "title_zh": "Crusoe 于 11 月 6 日确认向 Google 出售怀俄明数据中心场址",
+      "url": "https://www.crusoe.ai/resources/newsroom/crusoe-wyoming-data-center-campus-update",
+      "source": "Crusoe 官方公告",
+      "summary_zh": "Crusoe 确认 Google 已收购其位于怀俄明州东南部的数据中心场址，Crusoe 在该项目的选址、审批和供电策略等前期开发工作随之完成。公告强调的是建设前准备与场址交接，不能把规划电力规模算成已经投运的算力；收购价格没有披露。"
+    },
+    {
+      "domain": "ai",
+      "title_zh": "Meta 在 11 月 6 日为 Muse 加入可定制的 Spaces",
+      "url": "https://about.fb.com/news/2026/11/introducing-spaces-customize-muse-app/",
+      "source": "Meta Newsroom",
+      "summary_zh": "用户可以在 Muse 内建立面向特定事情的空间，例如学校事务面板或自由职业者的项目中心，并把它放进侧栏或主标签页。官方展示的重点是把持续信息与交互组织成可反复进入的界面，产品进展应与已经完成了多少自主任务分开评估。"
+    },
+    {
+      "domain": "ai",
+      "title_zh": "METR 报告估计 Anthropic 的明确任务能力进步速度约为此前两倍",
+      "url": "https://metr.org/blog/2026-11-05-anthropic-ai-rd-acceleration-assessment/",
+      "source": "METR 原始评估报告",
+      "summary_zh": "11 月 5 日发布的报告基于 8 月 12 日至 10 月 29 日的内部数据接触与访谈，判断 Anthropic 在定义明确的任务上，能力进步速度约为 2024 年 3 月至 2025 年 10 月期间的两倍。METR 认为 AI 辅助研发很可能解释了多数加速，但明确给出较高不确定性，真实加速接近 1.3 倍或 3 倍都不意外。多数关键证据被公司删节，外界难以独立检查归因，不能把这个估计直接写成已实验证明的全面研发效率翻倍。"
+    },
+    {
+      "domain": "ai",
+      "title_zh": "Amazon 从 11 月 6 日起邀请部分美国用户通过短信让 Alexa 购物",
+      "url": "https://www.aboutamazon.com/news/retail/alexa-for-shopping-text-to-shop",
+      "source": "Amazon 官方说明",
+      "summary_zh": "受邀用户可向 Alexa for Shopping 发短信，让它找商品、组织购物车、完成购买和查询配送，也能用图片寻找相似商品。Amazon 计划未来几周扩大美国覆盖，当前仍是分批邀请；短信入口与购物应用、网站和 Alexa 设备之间的任务衔接也是这次更新的一部分。"
+    },
+    {
+      "domain": "ai",
+      "title_zh": "Underdog 展示 31.7MB 的 Woof 浏览器语音演示",
+      "url": "https://x.com/UnderdogAI/status/2118202897569845709",
+      "source": "Underdog AI 官方帖（11 月 5 日）",
+      "summary_zh": "Underdog 通过一个浏览器游戏展示文本转语音模型 Woof，官方给出的体积是 31.7MB，媒体标题将其约写为 32MB。公司称语音可通过 WebGPU 在浏览器本地运行；这是可体验的端侧演示，仍需另外测量不同设备上的音质、延迟和兼容性。"
+    },
+    {
+      "domain": "ai",
+      "title_zh": "Ramp 11 月供应商观察延续一个信号：用量增长未必带来同比例支出",
+      "url": "https://ramp.com/data/top-saas-vendors-on-ramp-nov-2026",
+      "source": "Ramp Economics Lab（11 月 4 日）",
+      "summary_zh": "Ramp 在本周供应商观察中继续指出，企业可能用更多 AI，却因模型降价和成本控制减少对模型厂商的支出；文章同时给出其样本中 Grok 占 AI token 支出 2.2% 的观察。底层供应商数据来自平台上 85,000 多家企业的交易，覆盖范围有自身选择偏差，不能直接当作全行业收入或模型使用份额。"
+    },
+    {
+      "domain": "bio",
+      "title_zh": "HORIZON 公布详细随访：pelacarsen 降低 Lp(a)，未降低主要心血管事件",
+      "url": "https://newsroom.clevelandclinic.org/2026/11/07/cleveland-clinic-trial-shows-novel-lipoproteina-drug-did-not-reduce-major-cardiovascular-events-after-nearly-5-years",
+      "source": "Cleveland Clinic / Novartis",
+      "summary_zh": "11 月 7 日公布的 HORIZON 结果显示，中位随访约 4.7 年后，pelacarsen 组与安慰剂组的主要终点发生率分别为 12.3% 和 12.1%，尽管前者显著降低了脂蛋白(a)，这种带遗传性的血脂风险指标。Novartis 9 月 4 日已公告主要终点未达标，本次的新信息是详细随访及会议、论文披露。结论针对这款药及所研究的已有心血管病人群，不能据此判定所有降低 Lp(a) 的策略都无效。"
+    },
+    {
+      "domain": "bio",
+      "title_zh": "Moderna 暂不为诺如病毒疫苗三期试验追加本季队列",
+      "url": "https://www.sec.gov/Archives/edgar/data/1682852/000168285226000194/exhibit9912026q3pressrelea.htm",
+      "source": "Moderna 11 月 6 日财报公告 / SEC",
+      "summary_zh": "Moderna 在财报更新中表示，mRNA-1403 诺如病毒疫苗三期中期分析没有达到提前成功的统计门槛，公司本季不打算启动额外入组队列。下一步将与卫生监管部门讨论；中期未达到提前成功标准，与已经证明最终疗效为零是两回事。"
+    },
+    {
+      "domain": "ai",
+      "title_zh": "HyperFlow H3 Flash 开放代码与权重，将约 31B 音视频生成主干压至约 14B",
+      "url": "https://github.com/Video-Rebirth/hyperflow-h3-flash",
+      "source": "Video Rebirth 官方仓库 / Hacker News",
+      "summary_zh": "11 月 7 日进入 HN 讨论的 HyperFlow H3 Flash 是 MiniMax-H3 的压缩少步版本，主干依任务约为 13.7B 或 13.9B，默认 6 步，同时生成视频与同步立体声音频。官方 README 报告单张 H200 用 36 秒生成 5.2 秒片段，并提供 INT8 与 GGUF 路径；这些是项目自报，且“约 14B”只算生成主干，文本编码器、VAE 和下载体积仍需另算。"
+    }
+  ],
+  "research_ideas": [
+    {
+      "domain": "ai",
+      "type": "repo",
+      "title": "给 RAGCompass 做一个会提前停止检索的预算回放器",
+      "based_on": [
+        {
+          "title": "RAGCompass: Generalizable Retriever Routing via Reranking",
+          "url": "https://arxiv.org/abs/2611.05596v1"
+        },
+        {
+          "title": "Adaptive-RAG: Learning to Adapt Retrieval-Augmented Large Language Models through Question Complexity",
+          "url": "https://arxiv.org/abs/2403.14403"
+        }
+      ],
+      "why_now": "11 月 3 日上传的 RAGCompass 已公开多检索器逐题结果、回答 F1 和延迟字段，CPU 就能做官方快速检查。Adaptive-RAG 早已研究按问题分配检索深度，RAGCompass 也已有路由耗时分析；这次把切口限定为“候选尚未全部返回时，何时停止调用下一个检索器”，做一个可复用的预算回放与实测报告工具。",
+      "feasibility": "一个人约 2–3 周。前半段用公开 JSONL 在 CPU 上完成；需要复测时，在一张 24GB GPU 上分时加载 0.6B 嵌入或重排模型，以及一个开放的 7B–8B 量化回答模型，显存预算估计不超过 22GB，不重建全量知识图谱，也不依赖闭源 API。",
+      "route": [
+        "第 1–2 天：下载 Graph-COM/RAGCompass 公布的约 1GB 数据，跑官方 CPU 的 LTRR 快速检查，确认 3735 个过滤测试例与最优固定检索器 0.2782 的结果，再按问题 ID 对齐检索结果、回答 F1 和延迟。",
+        "定义回放接口：每个检索器返回候选文档、得分和耗时，尚未调用的检索器不可见；分别模拟串行累计成本与并行等待成本。先比较固定单检索器、全部调用后路由、随机早停三种基线，缓存读盘不能记成真实检索耗时。",
+        "先从 BM25 开始，再按固定顺序开放一个稠密检索器；只用当前已返回的得分间隔、文档重合和问题特征，训练很小的停止分类器。训练集的回答 F1 可用于监督收益，测试时禁止读取未调用检索器的文档、F1 或正确答案。",
+        "在验证集选择停止阈值后，锁定策略做留一语料、留一检索器评测；报告回答 F1、调用次数、预算超限率与自助法置信区间，另外抽 100 个问题在本地实测检索、路由、生成的端到端 p50/p95。",
+        "发布 JSONL 适配层、预算曲线和失败报告，附 RAGCompass 原有延迟分析的复现结果；将离线回放估计与本机实测分开呈现，让别人能接入自己的检索器。"
+      ],
+      "risk": "缓存中的单次 latency 还原不了并发竞争和冷启动；如果偷看完整候选集再决定早停，得到的省钱曲线会直接失真。"
+    },
+    {
+      "domain": "ai",
+      "type": "paper",
+      "title": "LoRA 领域指纹识别的到底是内容，还是训练文本的外壳？",
+      "based_on": [
+        {
+          "title": "Embedding-Space Fingerprinting of LoRA Fine-Tunes: Recovering the Training-Data Domain from the Model Artifact Alone",
+          "url": "https://arxiv.org/abs/2611.07610v1"
+        },
+        {
+          "title": "Task2Vec: Task Embedding for Meta-Learning",
+          "url": "https://arxiv.org/abs/1902.03545"
+        }
+      ],
+      "why_now": "11 月 5 日上传的指纹论文用 Qwen3.5-0.8B 和 36 个 LoRA 微调，报告激活与输出能识别未见数据集所属领域，并已检查秩和数据子采样。Task2Vec 更早就用模型统计刻画任务；这次只追问一个更窄的混淆因素：把相同内容换成不同的中性封装格式以后，领域信号还剩多少。",
+      "feasibility": "公开 Qwen/Qwen3.5-0.8B 权重和原文列出的公开数据已足够启动，无需依赖论文附件才能取到的模型。一个人用一张 16–24GB GPU 做 LoRA 微调，序列长 1024、梯度累积，预计 2–3 周；冻结基座，只比较小适配器，不做预训练。",
+      "route": [
+        "第 1–2 天：下载 Qwen3.5-0.8B，用医学、代码、数学各一个公开数据集的小样本，分别套两种不含领域提示的文档分隔格式，先微调 6 个小 LoRA 并跑通权重范数、固定中性探针激活和生成文本的特征提取。",
+        "扩到 5 个领域、每领域 2 个数据集、2 种格式、2 个随机种子，共 40 个适配器。对同一数据集复用完全相同的内容子集和被预测文本，封装分隔符不计入训练损失，统一内容 token 预算与优化器设置。",
+        "按数据集分组做交叉验证，同一数据集的所有模板与种子必须放在同一折；另加留一封装格式测试。比较权重统计、灰盒激活、黑盒文本三类特征，报告宏平均 F1、置换检验与按数据集聚类的置信区间。",
+        "加入同领域跨数据集、同数据集跨格式的配对对照，分析去掉输出长度与标点特征后识别率如何变化；只在验证集确定归一化或格式残差处理，检查它能否减少格式可辨性而保住领域可辨性。",
+        "整理成一份混淆因素审计报告，发布适配器训练配置、数据抽样清单和特征脚本；保留识别失败的领域，并清楚标明这只支持单个小基座上的结论。"
+      ],
+      "risk": "每类只有两个数据集，数据源与领域很难完全解耦；即便排除了封装格式，也不能把可识别的领域信号写成恢复了具体训练样本。"
+    }
+  ]
+}
