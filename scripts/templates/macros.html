@@ -1,18 +1,81 @@
-{# 喜欢按钮:每张卡片复用。item 里取展示标题/链接/领域,section 与 date 决定稳定 ID。 #}
+{% macro icon(name) -%}
+{% set paths = {
+  'heart': 'M20.8 4.9a5.5 5.5 0 0 0-7.8 0l-1 1-1-1a5.5 5.5 0 0 0-7.8 7.8l8.8 8.5 8.8-8.5a5.5 5.5 0 0 0 0-7.8Z',
+  'archive': 'M3 3h18v5H3zM5 8v12h14V8M10 12h4',
+  'settings': 'M3 7h3m4 0h11M3 17h11m4 0h3M6 7a2 2 0 1 0 4 0 2 2 0 0 0-4 0M14 17a2 2 0 1 0 4 0 2 2 0 0 0-4 0',
+  'search': 'M17 10.5a6.5 6.5 0 1 1-13 0 6.5 6.5 0 0 1 13 0M15.5 15.5 21 21',
+  'list': 'M4 5h1m4 0h11M4 12h1m4 0h11M4 19h1m4 0h11',
+  'up': 'M5 11l7-7 7 7M12 4v16',
+  'right': 'M4 12h16m-7-7 7 7-7 7',
+  'out': 'M5 19 19 5M7 5h12v12',
+  'unfold': 'M6 9l6-6 6 6M6 15l6 6 6-6'
+} %}
+<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{ paths[name] }}"/></svg>
+{%- endmacro %}
+
+{% macro search_field(placeholder, index='') %}
+<div class="search js-only">
+  <label>{{ icon('search') }}<input id="search" type="search" placeholder="{{ placeholder }}" aria-label="{{ placeholder }}" autocomplete="off"{% if index %} data-index="{{ index }}"{% endif %}></label>
+  <p id="search-status" role="status"></p>
+</div>
+{% endmacro %}
+
+{% macro domain_filter(domains) %}
+{% if domains | length > 1 %}
+<div class="filter-bar js-only" role="group" aria-label="按领域筛选">
+  <button type="button" data-domain="all" aria-pressed="true">全部</button>
+  {% for domain in domains %}
+  <button type="button" data-domain="{{ domain }}" aria-pressed="false" style="--dot: {{ DOMAINS[domain][1] }}">{{ DOMAINS[domain][0] }}</button>
+  {% endfor %}
+</div>
+{% endif %}
+{% endmacro %}
+
 {% macro like_button(item, section, date) %}
-{% set d = item.domain | default("ai") %}
-{% set _title = item.title_zh or item.title or item.name or "" %}
-{% set _url = item.url | default("") %}
-<button type="button" class="like-btn"
-  data-id="{{ item_id(item, section, date) }}"
-  data-title="{{ _title }}"
-  data-url="{{ _url }}"
-  data-domain="{{ d }}"
-  data-section="{{ section }}"
-  data-date="{{ date }}"
-  aria-pressed="false" aria-label="喜欢" title="喜欢，收藏到「我的喜欢」">
-  <span class="heart" aria-hidden="true">♥</span>
+<button type="button" class="like-btn" data-id="{{ item.id }}" data-title="{{ item.headline }}"
+  data-url="{{ item.url | web_link }}" data-domain="{{ item.domain }}" data-section="{{ section }}"
+  data-date="{{ date }}" aria-pressed="false" aria-label="喜欢 {{ item.headline }}" title="喜欢">
+  {{ icon('heart') }}
 </button>
+{% endmacro %}
+
+{% macro entry_head(item, section, date, tag='') %}
+{{ like_button(item, section, date) }}
+<h3>{% if item.url | web_link %}<a href="{{ item.url | web_link }}">{{ item.headline }} {{ icon('out') }}</a>{% else %}{{ item.headline }}{% endif %}</h3>
+<div class="byline">
+  <span class="domain-chip" style="--dot: {{ DOMAINS[item.domain][1] }}">{{ DOMAINS[item.domain][0] }}</span>
+  {% if tag %}<span>{{ tag }}</span>{% endif %}
+</div>
+{% endmacro %}
+
+{% macro idea_entry(idea, date) %}
+<article class="entry idea" id="{{ idea.id }}" data-domain="{{ idea.domain }}">
+  {{ entry_head(idea, "ideas", date, {"repo": "开源项目", "paper": "论文选题"}.get(idea.type)) }}
+  {% if idea.why_now %}<p class="summary">{{ idea.why_now }}</p>{% endif %}
+  {% if idea.feasibility or idea.route or idea.based_on or idea.risk %}
+  <details class="reading">
+    <summary><span>研究路线与风险</span>{% if idea.route %}<small>{{ idea.route | length }} 步</small>{% endif %}</summary>
+    {% if idea.feasibility %}<h4>可行性</h4><p>{{ idea.feasibility }}</p>{% endif %}
+    {% if idea.route %}
+    <h4>实验路线</h4>
+    <ol>{% for step in idea.route %}<li>{{ step }}</li>{% endfor %}</ol>
+    {% endif %}
+    {% if idea.risk %}<h4>风险</h4><p>{{ idea.risk }}</p>{% endif %}
+    {% if idea.based_on %}
+    <h4>相关工作</h4>
+    <ul>{% for source in idea.based_on %}<li><a href="{{ source.url | web_link }}">{{ source.title }}</a></li>{% endfor %}</ul>
+    {% endif %}
+  </details>
+  {% endif %}
+</article>
+{% endmacro %}
+
+{% macro date_heading(issue, anchor) %}
+<div class="column-head">
+  <h2><time datetime="{{ issue.date }}">{{ issue.date }}</time></h2>
+  <span class="count">第 {{ issue.issue_no }} 期</span>
+  <a class="more" href="issues/{{ issue.date }}.html#{{ anchor }}">看整期 {{ icon('right') }}</a>
+</div>
 {% endmacro %}
 
 {# 思想碰撞区块:每期页与归档页共用。anchor 给锚点 id(归档页按日期区分)。 #}
@@ -29,6 +92,8 @@
     {% if c.era %}<span class="crossover__era">{{ c.era }}</span>{% endif %}
   </div>
   {% if c.one_liner %}<p class="crossover__oneliner"><mark>{{ c.one_liner }}</mark></p>{% endif %}
+  <details class="reading">
+    <summary>可行思路与验证{% if c.angles %}<small>{{ c.angles | length }} 条</small>{% endif %}</summary>
   {% if c.pc_problem %}
   <div class="crossover__block">
     <h3>点云侧卡在哪</h3>
@@ -75,7 +140,7 @@
     <h3>已经有人做到哪了</h3>
     <ul class="crossover__prior">
       {% for w in c.prior_art %}
-      <li>{% if w.url %}<a href="{{ w.url }}">{{ w.title }}</a>{% else %}<b>{{ w.title }}</b>{% endif %}{% if w.note %} —— {{ w.note }}{% endif %}</li>
+      <li>{% if w.url %}<a href="{{ w.url | web_link }}">{{ w.title }}</a>{% else %}<b>{{ w.title }}</b>{% endif %}{% if w.note %} —— {{ w.note }}{% endif %}</li>
       {% endfor %}
     </ul>
   </div>
@@ -84,8 +149,9 @@
   <p class="crossover__reality"><span class="risk-tag">最可能栽在哪</span>{{ c.reality_check }}</p>
   {% endif %}
   {% if c.trigger and c.trigger.title %}
-  <p class="crossover__trigger">由这篇触发:{% if c.trigger.url %}<a href="{{ c.trigger.url }}">{{ c.trigger.title }}</a>{% else %}{{ c.trigger.title }}{% endif %}</p>
+  <p class="crossover__trigger">灵感来源 · {% if c.trigger.url %}<a href="{{ c.trigger.url | web_link }}">{{ c.trigger.title }}</a>{% else %}{{ c.trigger.title }}{% endif %}</p>
   {% endif %}
+  </details>
 </section>
 {% endmacro %}
 
@@ -94,20 +160,36 @@
 <link rel="stylesheet" href="{{ root }}viz/vendor/katex/katex.min.css">
 <script src="{{ root }}viz/vendor/katex/katex.min.js" defer></script>
 <script src="{{ root }}viz/vendor/katex/auto-render.min.js" defer></script>
-<script>
-  document.addEventListener("DOMContentLoaded", function () {
-    if (!window.renderMathInElement) return;
-    document.querySelectorAll(".theorem, .crossover").forEach(function (el) {
-      renderMathInElement(el, {
-        delimiters: [
-          { left: "$$", right: "$$", display: true },
-          { left: "$", right: "$", display: false },
-          { left: "\\(", right: "\\)", display: false },
-          { left: "\\[", right: "\\]", display: true },
-        ],
-        throwOnError: false,
-      });
-    });
-  });
-</script>
 {% endmacro %}
+
+{# 在独立源内运行本期的图形代码，无法访问父页的 GitHub 登录或收藏。 #}
+{% macro diagram(viz, root) -%}
+<!doctype html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline' 'unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
+<link rel="stylesheet" href="{{ root }}{{ assets['site.css'] }}">
+{% if viz.type != 'custom' or 'JXG' in viz.script | default('') %}
+<link rel="stylesheet" href="{{ root }}viz/vendor/jsxgraph.css">
+<script src="{{ root }}viz/vendor/jsxgraphcore.js"></script>
+{% endif %}
+</head><body class="viz-frame">
+<div id="figure">
+  {% if viz.type == 'custom' %}
+  <div class="mathviz-custom">{{ viz.html | safe }}</div>
+  <script>
+    (function (el) { {{ viz.script | safe }}
+    })(document.querySelector(".mathviz-custom"));
+  </script>
+  {% else %}
+  <div class="mathviz" data-viz='{{ viz | tojson }}'></div>
+  <script src="{{ root }}viz/viz.js"></script>
+  {% endif %}
+</div>
+<script>
+  const figure = document.getElementById("figure");
+  new ResizeObserver(() => parent.postMessage({ figureHeight: figure.offsetHeight }, "*")).observe(figure);
+</script>
+</body></html>
+{%- endmacro %}

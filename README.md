@@ -2,12 +2,19 @@
 
 每天早晨自动出版的 AI 前沿摘录:论文(HF Daily Papers)、开源仓库(GitHub Trending)、科技资讯(多源 RSS + Hacker News),由 GPT-6.1 Sol(Max 推理)在私有 GitHub Actions 里实时搜索、筛选、总结并写编者按,静态站点发布到 GitHub Pages。
 
-每期还附 2–3 条「今日可做的研究点」——从定向抓取的 arXiv 新论文里提炼单人可完成(1–2 卡量级)的研究切入点,历史点子汇总在「研究方向」页;每张卡片可点 ♥ 收藏,收藏直接写回仓库 `data/likes.json`,在「喜欢」页跨设备查看。
+每期还附 2–3 条「今日可做的研究点」——从定向抓取的 arXiv 新论文里提炼单人可完成(1–2 卡量级)的研究切入点,历史点子汇总在「研究方向」页;每条内容可点 ♥ 收藏,收藏直接写回仓库 `data/likes.json`,在「喜欢」页跨设备查看。
 
 每期另有两个动脑筋的固定栏目:
 
 - **每日一理**——讲透一个经典数学定理(说的是什么、由来、怎么推出来、能用在哪),公式由 KaTeX 排版,多数还配一块能拖着玩的交互图。
 - **思想碰撞**——拿一个数学或物理理论去撞点云处理的一个具体痛点,给出 3–4 条带量级估计的可行思路(复杂度、存储、算法优化等维度),附最小验证路径、已有工作核查,以及一句「最可能栽在哪」。理论侧的灵感来自每天定向抓的数学/物理 arXiv 新提交。历史碰撞汇总在「思想碰撞」页。
+
+## 阅读
+
+- 本期目录列出各栏数量。点选栏目可以直接跳转，按领域筛选后目录和条目一起更新。手机阅读时可用右下角的「目录」返回。
+- 研究点先显示选题和动机，展开后可看可行性、实验路线、风险和相关工作。定理、交互图与思想碰撞也能按需展开。
+- 「归档」支持按日期、期号、编者按和标题搜索。点击匹配的标题直达原文。「研究方向」和「思想碰撞」还支持搜索详细内容。
+- 「喜欢」中的条目可返回原刊对应位置。收藏同步到公开仓库，其他读者也能看到。
 
 ## 工作原理
 
@@ -37,12 +44,22 @@
 
 1. GitHub → **Settings → Developer settings → Fine-grained personal access tokens → Generate new token**。
 2. Repository access 只选本仓库;Permissions 里 **Contents** 给 **Read and write**,其余不动。
-3. 打开站点任意页,点任意 ♥(或页脚的 ⚙),把 token 粘进弹出的设置框。token 只存在浏览器 localStorage 里,换浏览器/设备需要重新粘一次(收藏数据本身在仓库里,跨设备一致)。
+3. 打开站点任意页，点心形按钮或页脚的「喜欢设置」，把令牌粘进设置框。令牌保存在当前浏览器的 localStorage，换浏览器或设备需要重新设置。同步写入需要仓库写权限。
 
 ## 本地调试
 
 ```bash
 pip install -r requirements.txt
+python -m unittest discover -s tests
+python scripts/build.py
+python -m http.server 8000 --bind 127.0.0.1 --directory site
+```
+
+打开 [本地预览](http://127.0.0.1:8000/)。预览已有期刊无需登录 GPT，也无需重新抓取数据。收藏按钮仍连接线上仓库。
+
+如需在本机编辑新一期，另开一个终端运行下列命令。
+
+```bash
 python scripts/fetch.py    # 抓当天原始数据
 codex login               # 本地使用自己的订阅登录,不复制私有 CI 的登录
 python scripts/summarize.py # Sol 6.1 Max 实时搜索、编辑、校验
@@ -51,11 +68,20 @@ python scripts/build.py    # 生成 site/
 open site/index.html
 ```
 
+## 构建与前端
+
+- `scripts/edition.py` 整理日期、栏目、领域、收藏 ID 和归档搜索标题。条目锚点与收藏 ID 相同，保留历史链接。
+- `scripts/build.py` 负责路由、静态资源和页面渲染。先在临时目录完整生成，再替换 `site/`。日期或 JSON 错误会中止构建，保留上次成功的预览。
+- `scripts/templates/base.html` 定义页头、导航、页脚。期刊和汇总页通过 `macros.html` 共用研究点、思想碰撞、领域筛选和收藏按钮。
+- 根目录 `tokens.css` 和 `scripts/static/site.css` 构建为一个共享样式表。公共样式与脚本附带内容版本号。页面保留原生锚点和 `details`，正文可以直接阅读。
+- `scripts/static/reader.js` 负责目录、筛选、搜索和公式。归档页首次输入时加载标题索引。交互演示展开后在沙箱 iframe 中运行，和站点的本地存储隔离。
+- `scripts/static/likes.js` 负责 GitHub 同步。写入按顺序执行，遇到冲突重新读取并重试一次。同步失败时撤销对应操作，保留后续点击。
+
 ## 调口味
 
 - **选题标准 / 文风**:改 `prompts/summarize.md`
 - **资讯来源**:改 `scripts/fetch.py` 里的 `NEWS_FEEDS` 和 `HN_KEYWORDS`
 - **研究点方向**:改 `scripts/fetch.py` 里的 `RESEARCH_QUERIES`(查询串依据见 `docs/research-radar-2026-07.md`)
 - **思想碰撞的理论口味**:改 `scripts/fetch.py` 里的 `THEORY_QUERIES`(数学/物理 arXiv 分支);碰撞怎么写、点云侧靶子有哪些,改 `prompts/summarize.md` 的「思想碰撞」一节
-- **页面设计**:改 `scripts/templates/`(base.html 里是全部样式)。每期页与「思想碰撞」归档页共用 `macros.html` 里的 `crossover_block` 宏,改版式只需改那一处
+- **页面设计** 参见 [design.md](design.md)，调整 `tokens.css`、`scripts/static/site.css` 与 `scripts/templates/`
 - **发布时间**:改私有出版仓库 `.github/workflows/daily.yml` 里的 cron(注意是 UTC);本仓库在期刊推送后自动部署

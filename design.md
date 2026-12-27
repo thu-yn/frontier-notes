@@ -4,8 +4,8 @@ A locked design system for this site. Every page redesign reads this file before
 emitting code. Do not regenerate per page — extend or amend this file when the
 system needs to grow.
 
-产出方式：Hallmark `redesign`（multi-page）。实现载体是 `scripts/templates/base.html`
-内联 CSS（`:root` token 块为 live copy），`tokens.css`（项目根）为可移植副本，两处必须同步。
+产出方式为 Hallmark 多页改版。根目录 `tokens.css` 是唯一一份设计变量。构建时与
+`scripts/static/site.css` 拼成可缓存的公共样式表。
 
 ## Genre
 
@@ -37,7 +37,7 @@ modern-minimal（自 editorial/newsprint 切换而来；旧版的网格纸背景
 - `--mark-wash`        oklch(93% 0.045 256)     `<mark>` 一句话摘要底纹（低饱和钴蓝，非黄）
 
 信号色纪律：钴蓝只出现在——链接 hover 下划线、filter 激活态、编者按标签、
-focus ring、领域 chip 激活、极少量 meta 强调。领域体系 8 色（build.py DOMAINS）
+focus ring、领域 chip 激活、极少量 meta 强调。领域体系 8 色（edition.py DOMAINS）
 降级为：chip 本体中性（mono 小字 + hairline 边框 + muted 墨），领域色仅用于 chip 内
 6px 圆点与 filter 激活态背景。禁止 8 色文字满页跑。
 
@@ -150,6 +150,14 @@ transparent 底。链接：正文链接墨色 + hover 钴蓝下划线（underlin
 仍然禁止：红色印泥色（印章用钴蓝，不引入第二信号色）、仿宣纸纹理、楷体、
 任何背景纹理。竖排只用于短标签（≤4 字），正文永不竖排。
 
+## 阅读版式（2026-12-27 更新，以下规则优先于早期版式）
+
+- 站点使用相同的钴蓝方印和 Frontier Notes 字标。当前导航下方有短线，窄屏只保留方印和五个入口。期刊报头保留中文刊名、期号与日期，汉字纪年用于日期的辅助说明。右侧蓝色曲线由本期论文、开源和资讯的篇数决定，作为本期插图。
+- 正文保持 44rem 以内。宽屏将速览数字移入右侧固定目录，各栏目可直接跳转，并显示当前章节。小屏改为正文前的紧凑目录。筛选只影响标有领域的条目，每日一理与思想碰撞独立显示。
+- 快速阅读优先。长研究路线、推导、交互演示与碰撞细节用原生 `details` 按需展开，允许一次展开整期。列表保留短标题、领域圆点、序号、摘要和心形按钮。
+- 归档、研究方向和思想碰撞采用紧凑页头与可检索的日期列表。喜欢页与图库沿用同一阅读宽度。页脚仅说明实际编辑方式和数据来源，不承诺固定出刊时刻。
+- 正文小字和焦点使用较深的钴蓝 `--color-accent-text` 以提高浅底对比度。插图和图形强调继续使用原有钴蓝。方印使用深钴蓝提升小字辨识度。
+
 ## Exports
 
 本项目为无框架静态 Jinja 站点，只维护 tokens.css 一种导出（Tailwind/DTCG/shadcn
@@ -157,4 +165,4 @@ transparent 底。链接：正文链接墨色 + hover 钴蓝下划线（underlin
 
 ### tokens.css
 
-见项目根 `tokens.css`（与 base.html `:root` 同步）。
+见项目根 `tokens.css`。

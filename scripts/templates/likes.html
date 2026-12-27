@@ -1,35 +1,16 @@
 {% extends "base.html" %}
-{% block title %}前沿手记 · 我的喜欢{% endblock %}
-{% block stamp %}我的喜欢 · 收藏夹{% endblock %}
-{% block nav_active %}likes{% endblock %}
-
-{% block masthead %}
-<header class="masthead">
-  <div class="masthead__brand">
-    <a class="seal" href="{{ root }}index.html" aria-label="前沿手记"><span>前</span><span>沿</span><span>手</span><span>记</span></a>
-    <h1 class="masthead__title">我的喜欢</h1>
-  </div>
-  <p class="masthead__dash"><span class="masthead__dot" aria-hidden="true"></span>LIKES · 收藏写回仓库 · 跨设备同步</p>
-</header>
-{% endblock %}
-
+{% from "macros.html" import icon %}
+{% block heading %}我的喜欢{% endblock %}
+{% block stamp %}<span id="likes-count" role="status">正在读取收藏…</span>{% endblock %}
 {% block content %}
-<section class="column" id="likes">
-  <div class="column-head">
-    <h2>我的喜欢</h2>
-    <span class="count" id="likes-count"></span>
-  </div>
+<section class="column" id="likes" aria-label="我的喜欢">
   <div id="likes-empty" class="likes-empty" hidden>
-    还没有喜欢的条目。在任意卡片右上角点 <span style="color: var(--color-accent)">♥</span> 就会收藏到这里——收藏直接存在 GitHub 仓库里,换设备也还在。首次点心会提示你配置一个 GitHub Token。
+    <p>还没有喜欢的条目。点选文章旁的心形按钮，就能把它收藏到这里。</p>
+    <a class="more" href="index.html">浏览本期 {{ icon("right") }}</a>
   </div>
   <div id="likes-list"></div>
+  <p class="meta">收藏通过 GitHub 跨设备同步，内容在公开仓库中可见。</p>
 </section>
-
-<script>
-/* 领域配色与 build.py 的 DOMAINS 同源,供客户端渲染领域标签用。 */
-window.FN_DOMAINS = {
-  {% for id, meta in DOMAINS.items() %}"{{ id }}": ["{{ meta[0] }}", "{{ meta[1] }}"]{% if not loop.last %}, {% endif %}
-  {% endfor %}
-};
-</script>
+<template id="like-icon">{{ icon("heart") }}</template>
+<script id="domain-map" type="application/json">{{ DOMAINS | tojson }}</script>
 {% endblock %}

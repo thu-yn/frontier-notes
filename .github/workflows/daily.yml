@@ -6,6 +6,8 @@ on:
     paths:
       - "data/daily/**"
       - "scripts/**"
+      - "tokens.css"
+      - "tests/**"
       - "requirements.txt"
       - ".github/workflows/daily.yml"
   workflow_dispatch:
@@ -34,6 +36,9 @@ jobs:
 
       - name: 安装依赖
         run: pip install -r requirements.txt
+
+      - name: 运行回归测试
+        run: python -m unittest discover -s tests
 
       - name: 校验最新一期
         run: |

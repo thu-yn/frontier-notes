@@ -1,48 +1,22 @@
 #!/usr/bin/env python3
-"""把 data/daily/*.json 渲染成静态站点 site/。
-
-- site/index.html          最新一期
-- site/issues/<date>.html  每期归档页
-- site/archive.html        往期目录
-"""
+"""将期刊、索引和共享资源构建为可独立访问的静态站点。"""
 
 import hashlib
 import json
 import shutil
 from pathlib import Path
+from tempfile import TemporaryDirectory
 
 from jinja2 import Environment, FileSystemLoader, select_autoescape
+
+if __package__:
+    from .edition import DOMAINS, FEEDS, archive_titles, load_issues, web_link
+else:
+    from edition import DOMAINS, FEEDS, archive_titles, load_issues, web_link
 
 ROOT = Path(__file__).resolve().parent.parent
 SITE = ROOT / "site"
 STATIC = ROOT / "scripts" / "static"
-
-WEEKDAYS = "一二三四五六日"
-KANJI_DIGITS = "〇一二三四五六七八九"
-
-
-def _kanji_md(n: int) -> str:
-    """月/日数字转汉字纪年写法(1-31,不带前导零),如 7→七、10→十、21→二十一。"""
-    if n < 10:
-        return KANJI_DIGITS[n]
-    if n == 10:
-        return "十"
-    tens, ones = divmod(n, 10)
-    s = ("十" if tens == 1 else KANJI_DIGITS[tens] + "十")
-    return s + (KANJI_DIGITS[ones] if ones else "")
-
-# 领域 id → (显示名, 标签色)。与 prompts/summarize.md 的领域体系保持一致
-DOMAINS = {
-    "ai": ("AI·大模型", "#2440b3"),
-    "embodied": ("具身智能", "#0d7a68"),
-    "chip": ("半导体", "#8a5a12"),
-    "bio": ("生物医学", "#a83a52"),
-    "quantum": ("量子计算", "#6b3fa0"),
-    "ai4s": ("AI4Science", "#0b6f8a"),
-    "energy": ("新能源", "#3f7d20"),
-    "space": ("商业航天", "#4a5a8a"),
-}
-
 
 # 可视化组件目录:每个条目在 /gallery.html 里渲染一块示例,也是给「每日一理」
 # 选型的参考清单。新增一个组件 = 在 viz.js 里实现 + 这里补一条示例。
@@ -92,140 +66,84 @@ GALLERY_DEMOS = [
 ]
 
 
-def issue_domains(issue: dict) -> list[str]:
-    """本期实际出现过的领域,按 DOMAINS 定义顺序排,供筛选条使用。"""
-    seen = {
-        item.get("domain", "ai")
-        for key in ("papers", "repos", "news", "research_ideas")
-        for item in issue.get(key, [])
+def write_assets(target: Path) -> dict[str, str]:
+    """同一页只请求一份公共 CSS。根据文件内容更新缓存标记。"""
+    shutil.copytree(STATIC, target, dirs_exist_ok=True)
+    css = target / "site.css"
+    css.write_bytes((ROOT / "tokens.css").read_bytes() + b"\n" + css.read_bytes())
+    (target / ".nojekyll").touch()
+    return {
+        path.name: f"{path.name}?v={hashlib.sha256(path.read_bytes()).hexdigest()[:12]}"
+        for path in target.iterdir() if path.suffix in {".css", ".js"}
     }
-    return [d for d in DOMAINS if d in seen]
 
 
-def item_id(item: dict, section: str, date: str) -> str:
-    """给每条内容生成稳定 ID:{date}:{section}:{url 的 sha1 前 10 位}(url 缺失时用标题)。"""
-    key = (
-        item.get("url")
-        or item.get("title")
-        or item.get("title_zh")
-        or item.get("name")
-        or ""
-    )
-    h = hashlib.sha1(key.encode("utf-8")).hexdigest()[:10]
-    return f"{date}:{section}:{h}"
+def pages(issues: list[dict]):
+    for index, issue in enumerate(issues):
+        latest = index == len(issues) - 1
+        context = dict(issue=issue, prev=issues[index - 1] if index else None,
+                       next=None if latest else issues[index + 1], is_latest=latest)
+        yield f"issues/{issue['date']}.html", "issue", context
+        if latest:
+            yield "index.html", "issue", context
+
+    newest = issues[::-1]
+    yield "archive.html", "archive", {"issues": newest}
+    ideas = [issue for issue in newest if issue.get("research_ideas")]
+    domains = {item["domain"] for issue in ideas for item in issue["research_ideas"]}
+    yield "research.html", "research", {
+        "idea_issues": ideas, "idea_domains": [key for key in DOMAINS if key in domains],
+    }
+    yield "crossover.html", "crossover", {
+        "cross_issues": [issue for issue in newest if issue.get("crossover")],
+    }
+    yield "likes.html", "likes", {}
+    yield "gallery.html", "gallery", {"demos": GALLERY_DEMOS}
 
 
-def load_issues() -> list[dict]:
-    issues = []
-    for f in sorted((ROOT / "data" / "daily").glob("*.json")):
-        try:
-            issues.append(json.loads(f.read_text(encoding="utf-8")))
-        except json.JSONDecodeError:
-            print(f"[build] 跳过无法解析的 {f.name}")
-    issues.sort(key=lambda x: x["date"])
-    for no, issue in enumerate(issues, start=1):
-        issue["issue_no"] = no
-        y, m, d = issue["date"].split("-")
-        import datetime
-
-        wd = datetime.date(int(y), int(m), int(d)).weekday()
-        issue["date_cn"] = f"{y} 年 {int(m)} 月 {int(d)} 日 · 星期{WEEKDAYS[wd]}"
-        issue["date_cn_kanji"] = (
-            "".join(KANJI_DIGITS[int(c)] for c in y)
-            + "年" + _kanji_md(int(m)) + "月" + _kanji_md(int(d)) + "日"
-        )
-    return issues
-
-
-def main() -> None:
-    issues = load_issues()
-    if not issues:
-        raise SystemExit("[build] data/daily/ 里没有任何一期,先生成数据")
-
+def render(issues: list[dict], target: Path) -> None:
     env = Environment(
         loader=FileSystemLoader(ROOT / "scripts" / "templates"),
         autoescape=select_autoescape(["html"]),
         trim_blocks=True,
         lstrip_blocks=True,
     )
-    env.globals["DOMAINS"] = DOMAINS
-    env.globals["issue_domains"] = issue_domains
-    env.globals["item_id"] = item_id
-    issue_tpl = env.get_template("issue.html")
-    archive_tpl = env.get_template("archive.html")
-    likes_tpl = env.get_template("likes.html")
-    research_tpl = env.get_template("research.html")
-    crossover_tpl = env.get_template("crossover.html")
-    gallery_tpl = env.get_template("gallery.html")
+    env.filters["web_link"] = web_link
+    env.globals.update(DOMAINS=DOMAINS, FEEDS=FEEDS, assets=write_assets(target))
+    # 索引仅在归档页首次输入时载入，兼容 file:// 预览。
+    titles = {issue["date"]: archive_titles(issue) for issue in issues}
+    data = json.dumps(titles, ensure_ascii=False, separators=(",", ":"))
+    index_name = "titles-" + hashlib.sha256(data.encode()).hexdigest()[:12] + ".js"
+    (target / index_name).write_text(f"window.FN_TITLES={data};", encoding="utf-8")
+    env.globals["index_name"] = index_name
+    (target / "issues").mkdir()
+    for filename, page, context in pages(issues):
+        root = "../" if "/" in filename else ""
+        html = env.get_template(page + ".html").render(page=page, root=root, **context)
+        (target / filename).write_text(html, encoding="utf-8")
 
-    if SITE.exists():
-        shutil.rmtree(SITE)
-    (SITE / "issues").mkdir(parents=True)
 
-    for i, issue in enumerate(issues):
-        html = issue_tpl.render(
-            issue=issue,
-            prev=issues[i - 1] if i > 0 else None,
-            next=issues[i + 1] if i < len(issues) - 1 else None,
-            is_latest=(i == len(issues) - 1),
-            root="../",
-        )
-        (SITE / "issues" / f"{issue['date']}.html").write_text(html, encoding="utf-8")
-
-    latest = issues[-1]
-    (SITE / "index.html").write_text(
-        issue_tpl.render(
-            issue=latest,
-            prev=issues[-2] if len(issues) > 1 else None,
-            next=None,
-            is_latest=True,
-            root="",
-        ),
-        encoding="utf-8",
-    )
-    (SITE / "archive.html").write_text(
-        archive_tpl.render(issues=list(reversed(issues)), root=""), encoding="utf-8"
-    )
-
-    # 「我的喜欢」页:静态壳,内容由 likes.js 客户端实时拉 likes.json 渲染
-    (SITE / "likes.html").write_text(
-        likes_tpl.render(root=""), encoding="utf-8"
-    )
-
-    # 研究方向归档页:汇总所有期的 research_ideas,按日期倒序分组
-    idea_issues = [i for i in reversed(issues) if i.get("research_ideas")]
-    seen = {
-        idea.get("domain", "ai")
-        for i in idea_issues
-        for idea in i["research_ideas"]
-    }
-    idea_domains = [d for d in DOMAINS if d in seen]
-    (SITE / "research.html").write_text(
-        research_tpl.render(
-            idea_issues=idea_issues, idea_domains=idea_domains, root=""
-        ),
-        encoding="utf-8",
-    )
-
-    # 思想碰撞归档页:汇总所有期的 crossover,按日期倒序
-    cross_issues = [i for i in reversed(issues) if i.get("crossover")]
-    (SITE / "crossover.html").write_text(
-        crossover_tpl.render(cross_issues=cross_issues, root=""), encoding="utf-8"
-    )
-
-    # 可视化组件目录(开发/参考页,不挂主导航)
-    (SITE / "gallery.html").write_text(
-        gallery_tpl.render(demos=GALLERY_DEMOS, root=""), encoding="utf-8"
-    )
-
-    # 前端静态资源:build 会 rmtree(SITE),所以每次从 scripts/static 复制进来
-    shutil.copy(STATIC / "likes.js", SITE / "likes.js")
-    # 每日一理的交互可视化:框架 viz.js + 自托管的 JSXGraph(vendor 整目录)
-    shutil.copytree(STATIC / "viz", SITE / "viz")
-
-    (SITE / ".nojekyll").write_text("", encoding="utf-8")
-    print(f"[build] {len(issues)} 期已生成 -> {SITE}")
+def build(folder: Path, output: Path) -> int:
+    issues = load_issues(folder)
+    if not issues:
+        raise SystemExit(f"[build] {folder} 里没有任何一期")
+    # 在同一文件系统完成全站渲染，模板出错时保留上次可用的预览。
+    output.parent.mkdir(parents=True, exist_ok=True)
+    with TemporaryDirectory(dir=output.parent) as work:
+        staged = Path(work) / "new"
+        render(issues, staged)
+        previous = Path(work) / "previous"
+        if output.exists():
+            output.rename(previous)
+        try:
+            staged.rename(output)
+        except OSError:
+            if previous.exists():
+                previous.rename(output)
+            raise
+    return len(issues)
 
 
 if __name__ == "__main__":
-    main()
+    count = build(ROOT / "data" / "daily", SITE)
+    print(f"[build] {count} 期已生成 -> {SITE}")
