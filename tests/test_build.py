@@ -48,7 +48,7 @@ class SiteTests(unittest.TestCase):
         cls.pages = {p.resolve(): Page(p) for p in cls.site.rglob("*.html")}
 
     def test_routes_and_anchors(self):
-        self.assertEqual(len(self.pages), self.count + 6)
+        self.assertEqual(len(self.pages), self.count + 7)
         for path, page in self.pages.items():
             with self.subTest(path=path.name):
                 self.assertEqual(len(page.ids), len(set(page.ids)))
@@ -84,6 +84,17 @@ class SiteTests(unittest.TestCase):
         self.assertIn('href="../site.css?v=', old.html)
         self.assertNotIn("<style>", old.html)
         self.assertIn('href="../issues/2026-07-03.html"', old.html)
+
+    def test_math_index_links_to_each_explanation_exactly_once(self):
+        index = self.pages[(self.site / "math.html").resolve()]
+        self.assertIn("压缩映射原理", index.html)
+        linked = [link.path for link in index.links if link.fragment == "theorem"]
+        expected = []
+        for path, page in self.pages.items():
+            if path.parent.name == "issues" and "theorem" in page.ids:
+                expected.append(f"issues/{path.name}")
+                self.assertIn('href="../math.html"', page.html)
+        self.assertCountEqual(linked, expected)
 
     def test_diagram_is_sandboxed_and_lazy(self):
         page = self.pages[(self.site / "issues" / "2026-11-08.html").resolve()]

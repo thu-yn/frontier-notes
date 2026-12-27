@@ -1,8 +1,47 @@
 {% extends "base.html" %}
 {% from "macros.html" import search_field, icon %}
-{% block heading %}往期归档{% endblock %}
-{% block stamp %}{{ issues[-1].date }} 至 {{ issues[0].date }}，共 {{ issues | length }} 期。{% endblock %}
+{% block heading %}{{ "每日一理" if by_topic else "往期归档" }}{% endblock %}
+{% block stamp %}
+{% if by_topic %}
+  {{ groups | map('length') | sum }} 篇讲解，{{ groups | length }} 个主题。新篇在前。
+{% else %}
+  {{ issues[-1].date }} 至 {{ issues[0].date }}，共 {{ issues | length }} 期。
+{% endif %}
+{% endblock %}
 {% block content %}
+{% if groups %}
+<nav class="archive-tabs" aria-label="归档方式">
+  <a href="archive.html"{% if not by_topic %} aria-current="page"{% endif %}>全部期刊</a>
+  <a href="math.html"{% if by_topic %} aria-current="page"{% endif %}>每日一理 <small>{{ groups | length }}</small></a>
+</nav>
+{% endif %}
+{% if by_topic %}
+{{ search_field("搜索定理、别名、领域或日期") }}
+<section class="topic-list" data-feed aria-label="按定理浏览">
+  {% for group in groups %}
+  {% set latest = group[0] %}
+  {% set note = latest.math_note %}
+  <article class="entry" data-aliases="{{ note.name }} {{ topic_aliases(note) }}">
+    <h3><a href="issues/{{ latest.date }}.html#theorem">{{ topic_label(note) }} {{ icon('right') }}</a></h3>
+    <p class="orig">{{ note.name_en }}</p>
+    <p class="summary">{{ note.one_liner }}</p>
+    <p class="meta"><time datetime="{{ latest.date }}">{{ latest.date }}</time> · {{ note.field }}</p>
+    {% if group | length > 1 %}
+    <details class="reading">
+      <summary>同一主题的其他讲解 <small>{{ group | length - 1 }} 篇</small></summary>
+      {% for old in group[1:] %}
+      <a class="topic-version" href="issues/{{ old.date }}.html#theorem"
+         data-aliases="{{ old.math_note.name }} {{ old.math_note.name_en }} {{ old.math_note.field }}">
+        <time datetime="{{ old.date }}">{{ old.date }}</time>
+        <span>{{ old.math_note.one_liner }}</span>
+      </a>
+      {% endfor %}
+    </details>
+    {% endif %}
+  </article>
+  {% endfor %}
+</section>
+{% else %}
 {{ search_field('搜索标题、编者按、日期或期号', index_name) }}
 <ul class="archive-list">
   {% for i in issues %}
@@ -17,4 +56,5 @@
   </li>
   {% endfor %}
 </ul>
+{% endif %}
 {% endblock %}

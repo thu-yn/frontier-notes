@@ -10,8 +10,10 @@ from tempfile import TemporaryDirectory
 from jinja2 import Environment, FileSystemLoader, select_autoescape
 
 if __package__:
+    from .math_topics import topic_aliases, topic_groups, topic_label
     from .edition import DOMAINS, FEEDS, archive_titles, load_issues, web_link
 else:
+    from math_topics import topic_aliases, topic_groups, topic_label
     from edition import DOMAINS, FEEDS, archive_titles, load_issues, web_link
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -88,7 +90,9 @@ def pages(issues: list[dict]):
             yield "index.html", "issue", context
 
     newest = issues[::-1]
-    yield "archive.html", "archive", {"issues": newest}
+    groups = topic_groups(newest)
+    yield "archive.html", "archive", {"issues": newest, "groups": groups}
+    yield "math.html", "archive", {"groups": groups, "by_topic": True}
     ideas = [issue for issue in newest if issue.get("research_ideas")]
     domains = {item["domain"] for issue in ideas for item in issue["research_ideas"]}
     yield "research.html", "research", {
@@ -109,7 +113,8 @@ def render(issues: list[dict], target: Path) -> None:
         lstrip_blocks=True,
     )
     env.filters["web_link"] = web_link
-    env.globals.update(DOMAINS=DOMAINS, FEEDS=FEEDS, assets=write_assets(target))
+    env.globals.update(DOMAINS=DOMAINS, FEEDS=FEEDS, assets=write_assets(target),
+                       topic_aliases=topic_aliases, topic_label=topic_label)
     # 索引仅在归档页首次输入时载入，兼容 file:// 预览。
     titles = {issue["date"]: archive_titles(issue) for issue in issues}
     data = json.dumps(titles, ensure_ascii=False, separators=(",", ":"))

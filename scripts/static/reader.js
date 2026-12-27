@@ -84,25 +84,37 @@
   function initFeeds(bar, field, updateDirectory) {
     const buttons = bar ? all("button", bar) : [];
     const status = $("#search-status") || $("#filter-status");
+    const byTopic = !!$(".topic-list");
+    // 同一个译名可能带不同的连字符或重音符号。
+    const searchKey = byTopic
+      ? text => normalize(text.normalize("NFKD")).replace(/[\p{M}\p{Pd}'’]/gu, "")
+      : normalize;
     const feeds = all("[data-feed]").map(section => {
-      const date = $("time", section)?.textContent || "";
+      const date = $(".column-head time", section)?.textContent || "";
       const link = section.id && $('.toc a[href="#' + section.id + '"]');
       return {
         section, link,
-        items: all(".entry, .crossover", section).map(el => ({
-          el, text: field ? normalize(date + " " + el.textContent) : ""
-        }))
+        items: all(".entry, .crossover", section).map(el => {
+          if (!field) return { el, text: "" };
+          const aliases = byTopic ? [el, ...all("[data-aliases]", el)].map(node => node.dataset.aliases) : [];
+          return { el, text: searchKey([date, el.textContent, ...aliases].join(" ")) };
+        })
       };
     });
     let domain = "all";
     function filter() {
-      const query = normalize(field?.value || "");
+      const query = searchKey(field?.value || "");
       let total = 0;
       for (const { section, items, link } of feeds) {
         let count = 0;
         for (const { el, text } of items) {
           el.hidden = (domain !== "all" && el.dataset.domain !== domain) || !text.includes(query);
-          if (!el.hidden) count++;
+          if (el.hidden) continue;
+          count++;
+          if (byTopic && /^\d{8}$/.test(query)) {
+            const oldDate = all(".topic-version time", el).find(time => searchKey(time.dateTime) === query);
+            if (oldDate) oldDate.closest("details").open = true;
+          }
         }
         total += count;
         section.hidden = count === 0;
@@ -216,6 +228,9 @@
     if (field?.dataset.index) initArchive(field);
     else if (bar || field) initFeeds(bar, field, updateDirectory);
     all(".cover-art").forEach(drawCover);
+    // 从定理目录直达全文，期刊内正常扫读仍保持折叠。
+    const theorem = $("#theorem details.reading");
+    if (theorem && location.hash === "#theorem") theorem.open = true;
     all("iframe[data-document]").forEach(initDiagram);
     initMath();
     document.documentElement.classList.add("enhanced");

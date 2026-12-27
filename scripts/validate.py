@@ -6,6 +6,11 @@ import json
 from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 
+if __package__:
+    from .math_topics import check_topic, history
+else:
+    from math_topics import check_topic, history
+
 ROOT = Path(__file__).resolve().parent.parent
 
 
@@ -42,8 +47,14 @@ def validate_issue(path: Path, expected_date: str) -> dict:
         if not all(angle.get(key) for key in ("idea", "gain", "cost")):
             print(f"::warning::crossover.angles[{i}] 缺 idea/gain/cost")
 
+    note = data["math_note"]
+    check_topic(note, history(path.parent, expected_date), cx)
+    for key in ("name_en", "statement"):
+        if not isinstance(note.get(key), str) or not note[key].strip():
+            raise ValueError(f"{path}: 缺少或无效的 math_note.{key}")
+
     components = {"cobweb", "fourier", "gradient", "vectorfield", "riemann"}
-    viz = data["math_note"].get("viz")
+    viz = note.get("viz")
     if viz:
         if not isinstance(viz, dict):
             raise ValueError(f"{path}: math_note.viz 必须是对象")
@@ -65,7 +76,10 @@ def main() -> None:
     today = datetime.now(timezone(timedelta(hours=8))).date().isoformat()
     parser.add_argument("--date", default=today)
     args = parser.parse_args()
-    validate_issue(ROOT / "data" / "daily" / f"{args.date}.json", args.date)
+    try:
+        validate_issue(ROOT / "data" / "daily" / f"{args.date}.json", args.date)
+    except ValueError as exc:
+        raise SystemExit(str(exc)) from exc
 
 
 if __name__ == "__main__":

@@ -68,6 +68,7 @@
       <section class="theorem" id="theorem" aria-label="每日一理">
         <div class="theorem__head">
           <span class="theorem__kicker">每日一理 · THEOREM</span>
+          <a class="more" href="{{ root }}math.html">全部定理 {{ icon("right") }}</a>
           <h2 class="theorem__name">{{ m.name }}{% if m.name_en %}<span class="theorem__en">{{ m.name_en }}</span>{% endif %}</h2>
           {% if m.field %}<span class="theorem__field">{{ m.field }}</span>{% endif %}
         </div>
