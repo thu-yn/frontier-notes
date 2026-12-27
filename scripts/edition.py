@@ -34,12 +34,23 @@ DOMAINS = {
 }
 
 
-# 归档链接、栏目标题、目录与领域筛选共用同一份定义。
+# 多条目栏目在期刊 JSON 中的字段名、英文短标题。
 FEEDS = {
-    "ideas": ("research_ideas", "研究点", "Ideas"),
-    "papers": ("papers", "论文", "Papers"),
-    "repos": ("repos", "开源", "Repos"),
-    "news": ("news", "资讯", "News"),
+    "ideas": ("research_ideas", "Ideas"),
+    "papers": ("papers", "Papers"),
+    "repos": ("repos", "Repos"),
+    "news": ("news", "News"),
+}
+
+# 专栏目录、跨期索引与阅读页共用栏目名和归档地址。
+COLUMNS = {
+    "ideas": ("研究点", "research"),
+    "theorem": ("每日一理", "math"),
+    "crossover": ("思想碰撞", "crossover"),
+    "story": ("故事里的原理", "stories"),
+    "papers": ("论文", "papers"),
+    "repos": ("开源", "repos"),
+    "news": ("资讯", "news"),
 }
 
 
@@ -75,13 +86,16 @@ def prepare_issue(issue: dict, number: int) -> None:
         "".join(KANJI_DIGITS[int(c)] for c in str(day.year))
         + "年" + _kanji_md(day.month) + "月" + _kanji_md(day.day) + "日"
     )
-    sections = []
+    counts = {}
+    leads = {}
     seen = set()
-    for anchor, (key, label, _) in FEEDS.items():
+    issue["feed_domains"] = {}
+    for anchor, (key, _) in FEEDS.items():
         entries = issue.get(key) or []
-        if entries:
-            sections.append((anchor, label, len(entries)))
+        if not entries:
+            continue
         used = set()
+        domains = set()
         for position, item in enumerate(entries, 1):
             domain = item.get("domain")
             item["domain"] = domain if domain in DOMAINS else "ai"
@@ -91,13 +105,22 @@ def prepare_issue(issue: dict, number: int) -> None:
                 item["id"] += f"-{position}"
             used.add(item["id"])
             item["headline"] = item.get("title_zh") or item.get("title") or item.get("name")
-            seen.add(item["domain"])
-        if anchor == "ideas":
-            if issue.get("math_note"):
-                sections.append(("theorem", "每日一理", 1))
-            if issue.get("crossover"):
-                sections.append(("crossover", "思想碰撞", len(issue["crossover"].get("angles") or [])))
-    issue["sections"] = sections
+            domains.add(item["domain"])
+        seen.update(domains)
+        issue["feed_domains"][anchor] = [domain for domain in DOMAINS if domain in domains]
+        counts[anchor] = len(entries)
+        leads[anchor] = entries[0]["headline"]
+    if issue.get("math_note"):
+        counts["theorem"] = 1
+        leads["theorem"] = issue["math_note"].get("name", "")
+    if issue.get("crossover"):
+        counts["crossover"] = len(issue["crossover"].get("angles") or [])
+        leads["crossover"] = issue["crossover"].get("theory", "")
+    if issue.get("story"):
+        counts["story"] = 1
+        leads["story"] = issue["story"]["title"]
+    issue["leads"] = leads
+    issue["sections"] = [(key, label, counts[key]) for key, (label, _) in COLUMNS.items() if key in counts]
     issue["domains"] = [domain for domain in DOMAINS if domain in seen]
 
 
@@ -105,10 +128,8 @@ def archive_titles(issue: dict) -> list[tuple[str, str]]:
     """搜索结果能直接跳转到对应条目，目录不用复制整期正文。"""
     titles = []
     for anchor, _, _ in issue["sections"]:
-        if anchor == "theorem":
-            titles.append((anchor, issue["math_note"].get("name", "")))
-        elif anchor == "crossover":
-            titles.append((anchor, issue["crossover"].get("theory", "")))
+        if anchor not in FEEDS:
+            titles.append((anchor, issue["leads"][anchor]))
         else:
             titles.extend((item["id"], item["headline"]) for item in issue[FEEDS[anchor][0]])
     return titles

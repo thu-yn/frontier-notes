@@ -12,7 +12,7 @@
     const [papers, repos, news] = svg.dataset.counts.split(",").map(Number);
     const peak = x => Math.exp(-x * x);
     const group = $("g", svg);
-    const lines = svg.clientWidth < 240 ? 20 : 42;
+    const lines = (svg.clientWidth || svg.parentElement.clientWidth / 2) < 240 ? 20 : 42;
     for (let row = 0; row < lines; row++) {
       const t = row / (lines - 1);
       const path = document.createElementNS(svg.namespaceURI, "path");
@@ -31,65 +31,87 @@
     }
   }
 
-  function initDirectory(nav) {
-    const rows = all("a", nav).map(link => ({ link, section: document.getElementById(link.hash.slice(1)) }));
-    const floating = $(".floating-toc");
-    const top = $(".back-top");
-    const expand = $(".expand");
-    const details = all("details.reading");
-    const toggle = $(".filter-toggle");
-    toggle?.addEventListener("click", () => {
-      const open = $(".rail").classList.toggle("filter-open");
-      toggle.setAttribute("aria-expanded", String(open));
-    });
-    function updateToggle() {
-      expand.hidden = !details.length;
-      $("span", expand).textContent = details.every(el => el.open) ? "收起全部" : "展开全部";
+  function initNote(button) {
+    const note = $("#editor-text");
+    function measure() {
+      button.hidden = !note.classList.contains("full") && note.scrollHeight <= note.clientHeight;
     }
-    expand.addEventListener("click", () => {
+    button.addEventListener("click", () => {
+      const open = note.classList.toggle("full");
+      button.setAttribute("aria-expanded", String(open));
+      button.textContent = open ? "收起全文" : "展开全文";
+      measure();
+    });
+    new ResizeObserver(measure).observe(note);
+  }
+
+  // CSS 用 :target 显示所属专栏。链接保留浏览器的前进、后退和新标签页行为。
+  function initDirectory(nav) {
+    const links = all("a", nav);
+    const floating = $(".floating-toc");
+    const adjacent = all(".issue-nav [data-columns]");
+    const top = $('.foot-line a[href="#top"]');
+    const skip = $(".skip");
+    const title = document.title;
+    function select() {
+      // 首次直达链接时，DOMContentLoaded 可能比浏览器设置 :target 更早。
+      let id = location.hash.slice(1);
+      try { id = decodeURIComponent(id); } catch { /* 残缺的转义按原样匹配 */ }
+      const target = document.getElementById(id);
+      const current = target?.closest(".issue-body > section");
+      const key = current?.id;
+      for (const link of links) {
+        if (link.hash === "#" + key) link.setAttribute("aria-current", "location");
+        else link.removeAttribute("aria-current");
+      }
+      // 只有相邻期也有该专栏时才继续同栏阅读。
+      for (const link of adjacent) {
+        link.hash = link.dataset.columns.split(" ").includes(key) ? key : "";
+      }
+      top.hash = key || "top";
+      skip.hash = key || "content";
+      document.title = key ? current.getAttribute("aria-label") + " · " + title : title;
+      if (current?.matches(".theorem, .crossover")) $("details", current).open = true;
+      if (current && target.matches(".entry[hidden]")) {
+        $('.filter-bar [data-domain="all"]', current)?.click();
+        target.scrollIntoView();
+      }
+    }
+    window.addEventListener("hashchange", select);
+    select();
+    new IntersectionObserver(([entry]) => {
+      floating.hidden = entry.boundingClientRect.bottom > 0;
+    }).observe(nav);
+  }
+
+  function initExpand(button) {
+    const section = button.closest("section");
+    const visible = () => all(".entry:not([hidden]) details.reading", section);
+    function update() {
+      const details = visible();
+      button.hidden = details.length < 2;
+      $("span", button).textContent = details.every(el => el.open) ? "收起本栏" : "展开本栏";
+    }
+    button.addEventListener("click", () => {
+      const details = visible();
       const open = details.some(el => !el.open);
       details.forEach(el => { el.open = open; });
     });
-    details.forEach(el => el.addEventListener("toggle", updateToggle));
-    updateToggle();
-
-    let scheduled = false;
-    function update() {
-      scheduled = false;
-      const visible = rows.filter(row => !row.section.hidden);
-      const threshold = Math.min(window.innerHeight * 0.3, 200);
-      let active = visible[0];
-      for (const row of visible) {
-        if (row.section.getBoundingClientRect().top <= threshold) active = row;
-      }
-      if (window.scrollY + innerHeight >= document.documentElement.scrollHeight - 2) active = visible.at(-1);
-      for (const row of rows) {
-        if (row === active) row.link.setAttribute("aria-current", "location");
-        else row.link.removeAttribute("aria-current");
-      }
-      floating.hidden = nav.getBoundingClientRect().bottom > 0;
-      top.hidden = window.scrollY < innerHeight;
-    }
-    function schedule() {
-      if (!scheduled) requestAnimationFrame(update);
-      scheduled = true;
-    }
-    window.addEventListener("scroll", schedule, { passive: true });
-    window.addEventListener("resize", schedule);
-    new ResizeObserver(schedule).observe($(".issue-body"));
+    section.addEventListener("toggle", update, true);
+    section.addEventListener("click", update);
     update();
-    return schedule;
   }
 
-  function initFeeds(bar, field, updateDirectory) {
+  function initFeeds(bar, field) {
     const buttons = bar ? all("button", bar) : [];
-    const status = $("#search-status") || $("#filter-status");
+    const local = bar?.closest("[data-feed]");
+    const status = local ? $(".filter-status", local) : $("#search-status");
     const byTopic = !!$(".topic-list");
     // 同一个译名可能带不同的连字符或重音符号。
     const searchKey = byTopic
       ? text => normalize(text.normalize("NFKD")).replace(/[\p{M}\p{Pd}'’]/gu, "")
       : normalize;
-    const feeds = all("[data-feed]").map(section => {
+    const feeds = (local ? [local] : all("[data-feed]")).map(section => {
       const date = $(".column-head time", section)?.textContent || "";
       const link = section.id && $('.toc a[href="#' + section.id + '"]');
       return {
@@ -117,27 +139,23 @@
           }
         }
         total += count;
-        section.hidden = count === 0;
-        if (link) {
-          link.hidden = section.hidden;
+        if (local) {
           $("small", link).textContent = pad(count);
+          $(".toc-lead", link).textContent = $(".entry:not([hidden]) .like-btn", section)?.dataset.title || "";
           $("[data-count]", section).textContent = pad(count);
+        } else {
+          section.hidden = count === 0;
         }
       }
       status.textContent = !query && domain === "all" ? "" :
         total ? "符合条件的条目共 " + total + " 条" : "没有匹配的条目，请换个关键词或清除筛选。";
-      updateDirectory?.();
     }
     for (const button of buttons) {
       button.addEventListener("click", () => {
         if (domain === button.dataset.domain) return;
         domain = button.dataset.domain;
-        const toggleText = $(".filter-toggle span");
-        if (toggleText) toggleText.textContent = domain === "all" ? "筛选" : button.textContent;
         buttons.forEach(other => other.setAttribute("aria-pressed", String(other === button)));
-        const wasReading = $(".issue-body")?.getBoundingClientRect().top < -40;
         filter();
-        if (wasReading) $(".issue-body [data-feed]:not([hidden])")?.scrollIntoView();
       });
     }
     field?.addEventListener("input", filter);
@@ -222,15 +240,16 @@
 
   document.addEventListener("DOMContentLoaded", () => {
     const nav = $(".toc");
-    const bar = $(".filter-bar");
     const field = $("#search");
-    const updateDirectory = nav && initDirectory(nav);
-    if (field?.dataset.index) initArchive(field);
-    else if (bar || field) initFeeds(bar, field, updateDirectory);
+    if (nav) {
+      const noteToggle = $(".note-toggle");
+      if (noteToggle) initNote(noteToggle);
+      all(".filter-bar").forEach(bar => initFeeds(bar));
+      all(".expand").forEach(initExpand);
+      initDirectory(nav);
+    } else if (field?.dataset.index) initArchive(field);
+    else if (field) initFeeds($(".filter-bar"), field);
     all(".cover-art").forEach(drawCover);
-    // 从定理目录直达全文，期刊内正常扫读仍保持折叠。
-    const theorem = $("#theorem details.reading");
-    if (theorem && location.hash === "#theorem") theorem.open = true;
     all("iframe[data-document]").forEach(initDiagram);
     initMath();
     document.documentElement.classList.add("enhanced");

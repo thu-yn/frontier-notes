@@ -31,39 +31,72 @@
 {% endblock %}
 
 {% block content %}
-<div class="issue-layout">
-  <aside class="rail" id="directory" aria-label="阅读工具">
-    <div class="rail-heading">
-      <h2>{{ icon('list') }}本期目录</h2>
-      {% if issue.domains | length > 1 %}
-      <button type="button" class="filter-toggle js-only" aria-expanded="false" aria-controls="issue-filter">{{ icon('settings') }}<span>筛选</span></button>
-      {% endif %}
-      <button type="button" class="expand js-only" hidden>{{ icon('unfold') }}<span>展开全部</span></button>
+<div class="overview" id="directory">
+  {% if issue.editor_note %}
+  <aside class="editor-note" aria-label="编者按">
+    <span class="label">编者按</span>
+    <div>
+      <p id="editor-text">{{ issue.editor_note }}</p>
+      <button class="note-toggle js-only" aria-controls="editor-text" aria-expanded="false" type="button" hidden>展开全文</button>
     </div>
-    <nav class="toc" aria-label="本期目录">
+  </aside>
+  {% endif %}
+  {% if issue.story %}
+  <a class="story-lead" href="#story">
+    <span class="story-label">{{ icon('story') }}故事里的原理</span>
+    <strong>{{ issue.story.title }}</strong>
+    <span class="story-excerpt">{{ issue.story.paragraphs[0] }}</span>
+    <span class="story-start">读故事 {{ icon("right") }}</span>
+    <svg class="book" viewBox="0 0 180 80" fill="none" stroke="currentColor" aria-hidden="true">
+      {% for i in range(10) %}
+      <path d="M90 69 Q{{ 65+i }} {{ 45-3*i }} {{ 10+4*i }} {{ 53-5*i }} L{{ 10+4*i }} {{ 61-5*i }} Q64 {{ 53-2*i }} 90 69"/>
+      <path d="M90 69 Q{{ 115-i }} {{ 45-3*i }} {{ 170-4*i }} {{ 53-5*i }} L{{ 170-4*i }} {{ 61-5*i }} Q116 {{ 53-2*i }} 90 69"/>
+      {% endfor %}
+    </svg>
+  </a>
+  {% endif %}
+</div>
+<div class="issue-layout">
+  <aside class="rail" aria-label="专栏导航">
+    <div class="rail-heading">
+      <h2>本期专栏</h2>
+      <a class="more to-directory" href="#directory">{{ icon("left") }}返回目录</a>
+      <a class="more to-archive" href="{{ root }}archive.html">往期归档 {{ icon("right") }}</a>
+    </div>
+    <nav class="toc" aria-label="本期专栏">
       {% for key, label, count in issue.sections %}
-      <a href="#{{ key }}"><span>{{ label }}</span><small>{{ "%02d" % count }}</small></a>
+      <a href="#{{ key }}">
+        {{ icon(key) }}<span>{{ label }}</span>
+        <small>{{ "%02d" % count }}{% if key == "crossover" %}<span> 条思路</span>{% endif %}</small>
+        {{ icon('right') }}
+        <span class="toc-lead">{{ issue.leads[key] }}</span>
+      </a>
       {% endfor %}
     </nav>
-    {% if issue.domains | length > 1 %}
-    <div class="rail-filter js-only" id="issue-filter">
-      <h2>{{ icon('settings') }}按领域筛选</h2>
-      {{ domain_filter(issue.domains) }}
-      <p id="filter-status" role="status"></p>
-    </div>
-    {% endif %}
-    <a class="back-top" href="#top">{{ icon('up') }}回到顶部</a>
   </aside>
   <div class="issue-body">
-    {% if issue.editor_note %}
-    <aside class="editor-note" aria-label="编者按">
-      <span class="label">编者按</span>
-      <p>{{ issue.editor_note }}</p>
-    </aside>
-    {% endif %}
-
     {% for key, label, count in issue.sections %}
-    {% if key == "theorem" %}
+    {% if key == "story" %}
+    {% set story = issue.story %}
+    <section class="story" id="story" aria-label="故事里的原理">
+      <div class="column-head">
+        <span class="story-label">{{ icon("story") }}故事里的原理</span>
+        <a class="more" href="{{ root }}stories.html">往期故事 {{ icon("right") }}</a>
+      </div>
+      <h2>{{ story.title }}</h2>
+      <div class="story-prose">
+        {% for paragraph in story.paragraphs %}<p>{{ paragraph }}</p>{% endfor %}
+      </div>
+      <details class="reading reveal">
+        <summary><span>揭晓原理</span><span>收起解读</span></summary>
+        <h3>{{ story.principle }} <small>{{ story.field }}</small></h3>
+        <p>{{ story.explanation }}</p>
+        {% if story.source %}
+        <a class="story-source" href="{{ story.source.url | web_link }}">{{ story.source.title }} {{ icon('out') }}</a>
+        {% endif %}
+      </details>
+    </section>
+    {% elif key == "theorem" %}
       {% set m = issue.math_note %}
       <section class="theorem" id="theorem" aria-label="每日一理">
         <div class="theorem__head">
@@ -122,14 +155,17 @@
         </details>
       </section>
     {% elif key == "crossover" %}
-      {{ crossover_block(issue.crossover, key) }}
+      {{ crossover_block(issue.crossover, key, root ~ "crossover.html") }}
     {% else %}
-    <section class="column" id="{{ key }}" data-feed>
+    <section class="column" id="{{ key }}" aria-label="{{ label }}" data-feed>
       <div class="column-head">
         <h2>{{ "今日研究点" if key == "ideas" else label }}</h2>
-        <span class="column-head__latin" aria-hidden="true">{{ FEEDS[key][2] }} / <span data-count>{{ "%02d" % count }}</span></span>
-        {% if key == "ideas" %}<a class="more" href="{{ root }}research.html">全部研究方向 {{ icon("right") }}</a>{% endif %}
+        <span class="column-head__latin" aria-hidden="true">{{ FEEDS[key][1] }} / <span data-count>{{ "%02d" % count }}</span></span>
+        {% if key == "ideas" %}<button type="button" class="expand js-only" hidden>{{ icon('unfold') }}<span>展开本栏</span></button>{% endif %}
+        <a class="more" href="{{ root }}{{ COLUMNS[key][1] }}.html">{{ "全部研究方向" if key == "ideas" else "往期" ~ label }} {{ icon("right") }}</a>
       </div>
+      {{ domain_filter(issue.feed_domains[key]) }}
+      <p class="filter-status" role="status"></p>
       {% for item in issue[FEEDS[key][0]] %}
       {% if key == "ideas" %}
       {{ idea_entry(item, issue.date) }}
@@ -155,13 +191,12 @@
     </section>
     {% endif %}
     {% endfor %}
-
-    <nav class="issue-nav" aria-label="切换期刊">
-      {% if prev %}<a href="{{ root }}issues/{{ prev.date }}.html">← 上一期 <span>{{ prev.date }}</span></a>{% endif %}
-      <a href="{{ root }}archive.html">全部归档</a>
-      {% if next %}<a href="{{ root }}issues/{{ next.date }}.html">下一期 <span>{{ next.date }}</span> →</a>{% endif %}
-    </nav>
   </div>
 </div>
-<a class="floating-toc" href="#directory" hidden>{{ icon("list") }}目录</a>
+<nav class="issue-nav" aria-label="切换期刊">
+  {% if prev %}<a href="{{ root }}issues/{{ prev.date }}.html" data-columns="{{ prev.leads | join(' ') }}">← 上一期 <span>{{ prev.date }}</span></a>{% endif %}
+  <a class="to-directory" href="#directory">{{ icon("list") }} 本期专栏</a>
+  {% if next %}<a href="{{ root }}issues/{{ next.date }}.html" data-columns="{{ next.leads | join(' ') }}">下一期 <span>{{ next.date }}</span> →</a>{% endif %}
+</nav>
+<a class="floating-toc" href="#directory" hidden>{{ icon("list") }}专栏</a>
 {% endblock %}

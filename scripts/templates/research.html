@@ -1,8 +1,9 @@
 {% extends "base.html" %}
-{% from "macros.html" import idea_entry, date_heading, domain_filter, search_field %}
+{% from "macros.html" import idea_entry, date_heading, domain_filter, search_field, archive_tabs %}
 {% block heading %}研究方向{% endblock %}
 {% block stamp %}共 {{ idea_issues | map(attribute='research_ideas') | map('length') | sum }} 个选题，按单人、至多两张 GPU 的条件筛选。{% endblock %}
 {% block content %}
+{{ archive_tabs("ideas") }}
 {{ search_field('搜索研究问题、方法或日期') }}
 {{ domain_filter(idea_domains) }}
 {% for issue in idea_issues %}

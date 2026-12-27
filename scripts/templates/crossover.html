@@ -1,9 +1,10 @@
 {% extends "base.html" %}
-{% from "macros.html" import crossover_block, katex_assets, search_field, date_heading %}
+{% from "macros.html" import crossover_block, katex_assets, search_field, date_heading, archive_tabs %}
 {% block heading %}思想碰撞{% endblock %}
 {% block stamp %}用数学和物理理论探讨点云处理问题。共 {{ cross_issues | length }} 期，{{ cross_issues | map(attribute='crossover') | map(attribute='angles') | map('default', [], true) | map('length') | sum }} 条思路。{% endblock %}
 {% block head %}{% if cross_issues %}{{ katex_assets(root) }}{% endif %}{% endblock %}
 {% block content %}
+{{ archive_tabs("crossover") }}
 {{ search_field('搜索理论、点云问题或日期') }}
 {% for issue in cross_issues %}
 <section class="column" data-feed>

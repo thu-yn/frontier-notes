@@ -7,11 +7,48 @@ from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 
 if __package__:
-    from .math_topics import check_topic, history
+    from .edition import web_link
+    from .math_topics import check_topic, compact, history
 else:
-    from math_topics import check_topic, history
+    from edition import web_link
+    from math_topics import check_topic, compact, history
 
 ROOT = Path(__file__).resolve().parent.parent
+STORY_START = "2026-12-27"
+
+
+def check_story(data: dict, previous: list[dict]) -> None:
+    """旧期不补写故事。新期把揭晓部分与三个自然段分开，目录只取标题和开头。"""
+    if data["date"] < STORY_START and "story" not in data:
+        return
+    story = data.get("story")
+    if not isinstance(story, dict):
+        raise ValueError("缺少故事里的原理 story")
+
+    def single_line(text) -> bool:
+        return isinstance(text, str) and bool(text.strip()) and len(text.splitlines()) == 1
+
+    for key in ("title", "field", "principle", "explanation"):
+        if not single_line(story.get(key)):
+            raise ValueError(f"story.{key} 必须是一段非空文字")
+    paragraphs = story.get("paragraphs")
+    if (not isinstance(paragraphs, list) or len(paragraphs) != 3
+            or not all(single_line(p) for p in paragraphs)
+            or len({p.strip() for p in paragraphs}) != 3):
+        raise ValueError("story.paragraphs 必须恰好有三个不同的非空自然段")
+    name = compact(story["principle"])
+    if not name or any(name in compact(p) for p in [story["title"], data["editor_note"], *paragraphs]):
+        raise ValueError("story.principle 必须是有效名称，且只能在故事结尾揭晓")
+    if name in (compact(data["math_note"]["name"]), compact(data["crossover"].get("theory") or "")):
+        raise ValueError("story 不应与本期每日一理或思想碰撞使用同一原理")
+    source = story.get("source")
+    if (not isinstance(source, dict) or not single_line(source.get("title"))
+            or not web_link(source.get("url"))):
+        raise ValueError("story.source 需要出处题名和 HTTP(S) 链接")
+    for issue in previous:
+        old = issue.get("story")
+        if old and compact(old["principle"]) == name:
+            raise ValueError(f"story 与 {issue['date']} 的《{old['title']}》原理重复，请换题")
 
 
 def validate_issue(path: Path, expected_date: str) -> dict:
@@ -48,7 +85,9 @@ def validate_issue(path: Path, expected_date: str) -> dict:
             print(f"::warning::crossover.angles[{i}] 缺 idea/gain/cost")
 
     note = data["math_note"]
-    check_topic(note, history(path.parent, expected_date), cx)
+    previous = history(path.parent, expected_date)
+    check_topic(note, previous, cx)
+    check_story(data, previous)
     for key in ("name_en", "statement"):
         if not isinstance(note.get(key), str) or not note[key].strip():
             raise ValueError(f"{path}: 缺少或无效的 math_note.{key}")

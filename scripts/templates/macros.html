@@ -6,12 +6,29 @@
   'search': 'M17 10.5a6.5 6.5 0 1 1-13 0 6.5 6.5 0 0 1 13 0M15.5 15.5 21 21',
   'list': 'M4 5h1m4 0h11M4 12h1m4 0h11M4 19h1m4 0h11',
   'up': 'M5 11l7-7 7 7M12 4v16',
+  'left': 'M20 12H4m7 7-7-7 7-7',
   'right': 'M4 12h16m-7-7 7 7-7 7',
+  'ideas': 'M9 18c0-4-4-4-4-9a7 7 0 1 1 14 0c0 5-4 5-4 9zm1 3h4m-2-3v-7m-2-2 2 2 2-2',
+  'theorem': 'M20 5V3H5l8 9-8 9h15v-2',
+  'crossover': 'M10 6a6 6 0 1 0 0 12 6 6 0 0 0 0-12m5 0a6 6 0 1 0 0 12 6 6 0 0 0 0-12',
+  'story': 'M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14',
+  'papers': 'M5 3h10l4 4v14H5zM14 3v5h5M9 12h6m-6 4h6',
+  'repos': 'm7 7-5 5 5 5M17 7l5 5-5 5M14 4l-4 16',
+  'news': 'M6 5h15v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V9h3m0-4v14a2 2 0 0 1-1 2M10 9h3v3h-3zm6 0h1m-1 3h1m-7 4h7',
   'out': 'M5 19 19 5M7 5h12v12',
   'unfold': 'M6 9l6-6 6 6M6 15l6 6 6-6'
 } %}
 <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{ paths[name] }}"/></svg>
 {%- endmacro %}
+
+{% macro archive_tabs(current) %}
+<nav class="archive-tabs" aria-label="按专栏浏览往期">
+  <a href="archive.html"{% if not current %} aria-current="page"{% endif %}>全部期刊</a>
+  {% for key, (label, path) in archive_columns.items() %}
+  <a href="{{ path }}.html"{% if current == key %} aria-current="page"{% endif %}>{{ label }}</a>
+  {% endfor %}
+</nav>
+{% endmacro %}
 
 {% macro search_field(placeholder, index='') %}
 <div class="search js-only">
@@ -74,15 +91,16 @@
 <div class="column-head">
   <h2><time datetime="{{ issue.date }}">{{ issue.date }}</time></h2>
   <span class="count">第 {{ issue.issue_no }} 期</span>
-  <a class="more" href="issues/{{ issue.date }}.html#{{ anchor }}">看整期 {{ icon('right') }}</a>
+  <a class="more" href="issues/{{ issue.date }}.html#{{ anchor }}">进入专栏 {{ icon('right') }}</a>
 </div>
 {% endmacro %}
 
 {# 思想碰撞区块:每期页与归档页共用。anchor 给锚点 id(归档页按日期区分)。 #}
-{% macro crossover_block(c, anchor) %}
+{% macro crossover_block(c, anchor, archive='') %}
 <section class="crossover"{% if anchor %} id="{{ anchor }}"{% endif %} aria-label="思想碰撞">
   <div class="crossover__head">
     <span class="crossover__kicker">思想碰撞 · CROSSOVER</span>
+    {% if archive %}<a class="more" href="{{ archive }}">往期碰撞 {{ icon("right") }}</a>{% endif %}
     <h2 class="crossover__pair">
       <span class="crossover__side">{{ c.theory }}{% if c.theory_en %}<i>{{ c.theory_en }}</i>{% endif %}</span>
       {# × 用 --pc 的 ::before 画,保证换行时它跟着「点云处理」走,不会孤悬在上一行行尾 #}

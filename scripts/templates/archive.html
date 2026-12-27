@@ -1,21 +1,20 @@
 {% extends "base.html" %}
-{% from "macros.html" import search_field, icon %}
-{% block heading %}{{ "每日一理" if by_topic else "往期归档" }}{% endblock %}
+{% from "macros.html" import search_field, icon, domain_filter, date_heading, archive_tabs %}
+{% block heading %}{{ COLUMNS[column][0] if column else "往期归档" }}{% endblock %}
 {% block stamp %}
-{% if by_topic %}
+{% if column == 'theorem' %}
   {{ groups | map('length') | sum }} 篇讲解，{{ groups | length }} 个主题。新篇在前。
+{% elif column == 'story' %}
+  每篇故事分三段，读到结尾再揭晓其中的原理。共 {{ issues | length }} 篇。
+{% elif column %}
+  {{ issues | length }} 期，共 {{ issues | map(attribute=FEEDS[column][0]) | map('length') | sum }} 条。
 {% else %}
   {{ issues[-1].date }} 至 {{ issues[0].date }}，共 {{ issues | length }} 期。
 {% endif %}
 {% endblock %}
 {% block content %}
-{% if groups %}
-<nav class="archive-tabs" aria-label="归档方式">
-  <a href="archive.html"{% if not by_topic %} aria-current="page"{% endif %}>全部期刊</a>
-  <a href="math.html"{% if by_topic %} aria-current="page"{% endif %}>每日一理 <small>{{ groups | length }}</small></a>
-</nav>
-{% endif %}
-{% if by_topic %}
+{{ archive_tabs(column) }}
+{% if column == 'theorem' %}
 {{ search_field("搜索定理、别名、领域或日期") }}
 <section class="topic-list" data-feed aria-label="按定理浏览">
   {% for group in groups %}
@@ -41,6 +40,35 @@
   </article>
   {% endfor %}
 </section>
+{% elif column == "story" %}
+{{ search_field("搜索故事标题、开头或日期") }}
+<section class="story-list" data-feed aria-label="往期故事">
+  {% for issue in issues %}
+  <article class="entry">
+    <h3><a href="issues/{{ issue.date }}.html#story">{{ issue.story.title }} {{ icon("right") }}</a></h3>
+    <p class="summary">{{ issue.story.paragraphs[0] }}</p>
+    <p class="meta"><time datetime="{{ issue.date }}">{{ issue.date }}</time> · 第 {{ issue.issue_no }} 期</p>
+  </article>
+  {% else %}
+  <p>暂时没有故事。</p>
+  {% endfor %}
+</section>
+{% elif column %}
+{{ search_field("搜索标题、关键词或日期") }}
+{{ domain_filter(domains) }}
+{% for issue in issues %}
+<section class="column" data-feed>
+  {{ date_heading(issue, column) }}
+  {% for item in issue[FEEDS[column][0]] %}
+  <article class="entry archive-entry" data-domain="{{ item.domain }}">
+    <h3><a href="issues/{{ issue.date }}.html#{{ item.id }}">{{ item.headline }} {{ icon('right') }}</a></h3>
+    <p class="meta">{{ DOMAINS[item.domain][0] }}{% if item.one_liner %} · {{ item.one_liner }}{% endif %}</p>
+  </article>
+  {% endfor %}
+</section>
+{% else %}
+<p>暂时没有{{ COLUMNS[column][0] }}。</p>
+{% endfor %}
 {% else %}
 {{ search_field('搜索标题、编者按、日期或期号', index_name) }}
 <ul class="archive-list">

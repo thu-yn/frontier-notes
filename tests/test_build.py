@@ -48,7 +48,9 @@ class SiteTests(unittest.TestCase):
         cls.pages = {p.resolve(): Page(p) for p in cls.site.rglob("*.html")}
 
     def test_routes_and_anchors(self):
-        self.assertEqual(len(self.pages), self.count + 7)
+        expected = {"index", "archive", "likes", "gallery"} | {path for _, path in edition.COLUMNS.values()}
+        self.assertEqual({p.stem for p in self.pages if p.parent == self.site.resolve()}, expected)
+        self.assertEqual(len(self.pages), self.count + len(expected))
         for path, page in self.pages.items():
             with self.subTest(path=path.name):
                 self.assertEqual(len(page.ids), len(set(page.ids)))
@@ -66,8 +68,8 @@ class SiteTests(unittest.TestCase):
         self.assertEqual(len(data), self.count)
         for date, titles in data.items():
             page = self.pages[(self.site / "issues" / f"{date}.html").resolve()]
-            self.assertEqual(len(titles), len(page.liked_ids) + int("theorem" in page.ids)
-                             + int("crossover" in page.ids))
+            singles = set(page.ids) & {"theorem", "crossover", "story"}
+            self.assertEqual(len(titles), len(page.liked_ids) + len(singles))
             for anchor, _ in titles:
                 self.assertIn(anchor, page.ids)
         saved = json.loads((build.ROOT / "data" / "likes.json").read_text())["items"]
@@ -80,10 +82,39 @@ class SiteTests(unittest.TestCase):
         old = self.pages[(self.site / "issues" / "2026-07-02.html").resolve()]
         self.assertNotIn("theorem", old.ids)
         self.assertNotIn("crossover", old.ids)
+        self.assertNotIn("story", old.ids)
+        self.assertNotIn('href="#story"', old.html)
         self.assertNotIn("katex.min.js", old.html)
         self.assertIn('href="../site.css?v=', old.html)
         self.assertNotIn("<style>", old.html)
         self.assertIn('href="../issues/2026-07-03.html"', old.html)
+
+    def test_story_is_revealed_only_after_three_paragraphs(self):
+        date = "2026-12-27"
+        story = json.loads((self.folder / f"{date}.json").read_text())["story"]
+        issue = self.pages[(self.site / "issues" / f"{date}.html").resolve()]
+        self.assertIn('href="#story"', issue.html)
+        before, reveal = issue.html.split('<details class="reading reveal">')
+        self.assertNotIn(story["principle"], before)
+        prose = before.split('<div class="story-prose">')[1]
+        self.assertEqual(prose.count("<p>"), 3)
+        for paragraph in story["paragraphs"]:
+            self.assertIn(f"<p>{paragraph}</p>", prose)
+        self.assertIn(story["principle"], reveal)
+        self.assertIn(story["source"]["url"], reveal)
+        self.assertIn(f'<p>{story["explanation"]}</p>', reveal)
+        stories = self.pages[(self.site / "stories.html").resolve()]
+        self.assertIn(f'issues/{date}.html#story', stories.html)
+        self.assertIn(story["title"], stories.html)
+        self.assertNotIn(story["principle"], stories.html)
+
+    def test_column_archives_link_to_the_right_issues(self):
+        for key in ("papers", "repos", "news"):
+            archive = self.pages[(self.site / f"{key}.html").resolve()]
+            entries = [(link.path, link.fragment) for link in archive.links if f":{key}:" in link.fragment]
+            expected = [(f"issues/{path.name}", anchor) for path, page in self.pages.items()
+                        if path.parent.name == "issues" for anchor in page.liked_ids if f":{key}:" in anchor]
+            self.assertCountEqual(entries, expected)
 
     def test_math_index_links_to_each_explanation_exactly_once(self):
         index = self.pages[(self.site / "math.html").resolve()]
@@ -117,6 +148,14 @@ class SiteTests(unittest.TestCase):
 
 
 class EditionTests(unittest.TestCase):
+    def test_standalone_story_and_feed_domains(self):
+        issue = {"date": "2026-12-27", "story": {"title": "故事题目", "principle": "原理名称"},
+                 "news": [{"title_zh": "资讯", "domain": "bio"}], "papers": [{"title": "Paper"}]}
+        edition.prepare_issue(issue, 1)
+        self.assertEqual(issue["sections"], [("story", "故事里的原理", 1), ("papers", "论文", 1), ("news", "资讯", 1)])
+        self.assertEqual(issue["feed_domains"], {"papers": ["ai"], "news": ["bio"]})
+        self.assertEqual(edition.archive_titles(issue)[0], ("story", "故事题目"))
+
     def test_duplicate_sources_keep_first_id_and_both_anchors(self):
         entry = {"url": "https://example.org/article", "title_zh": "标题", "domain": "unknown"}
         issue = {"date": "2026-10-10", "news": [entry.copy(), entry.copy()]}
