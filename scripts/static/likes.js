@@ -4,6 +4,7 @@
 
   const REPO = "thu-yn/frontier-notes";
   const API = "https://api.github.com/repos/" + REPO + "/contents/data/likes.json";
+  const PUBLIC_FILE = "https://raw.githubusercontent.com/" + REPO + "/main/data/likes.json";
   const TOKEN = "fn_gh_token";
   const CACHE = "fn_likes_store";
   const list = document.getElementById("likes-list");
@@ -51,6 +52,24 @@
     if (!response.ok) throw new Error("读取失败（" + response.status + "）");
     const { content, sha } = await response.json();
     return { data: decode(content), sha };
+  }
+  // 匿名读优先走公开文件，避免耗尽同一出口的 GitHub API 配额。
+  // 已登录时读取最新版本，写入始终从 Contents API 取得当前 SHA。
+  async function readCollection() {
+    const token = read(TOKEN);
+    if (token) {
+      try {
+        return (await fetchLatest({ Authorization: "Bearer " + token })).data.items;
+      } catch { /* 令牌过期或限流时仍允许只读 */ }
+    }
+    try {
+      const response = await fetch(PUBLIC_FILE, { cache: "no-store", credentials: "omit" });
+      if (response.ok) {
+        const data = await response.json();
+        if (Array.isArray(data?.items)) return data.items;
+      }
+    } catch { /* 公开文件不可用时尝试匿名 API */ }
+    return (await fetchLatest()).data.items;
   }
   async function write(change) {
     const token = read(TOKEN);
@@ -151,9 +170,9 @@
   async function refresh() {
     const request = ++generation;
     try {
-      const { data } = await fetchLatest();
+      const items = await readCollection();
       if (request !== generation || pending.length) return;
-      confirmed = data.items;
+      confirmed = items;
       store(CACHE, JSON.stringify(confirmed));
       render();
     } catch {

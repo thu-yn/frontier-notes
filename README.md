@@ -75,7 +75,7 @@ open site/index.html
 - `scripts/templates/base.html` 定义页头、导航、页脚。期刊和汇总页通过 `macros.html` 共用研究点、思想碰撞、领域筛选和收藏按钮。
 - 根目录 `tokens.css` 和 `scripts/static/site.css` 构建为一个共享样式表。公共样式与脚本附带内容版本号。页面保留原生锚点和 `details`，正文可以直接阅读。
 - `scripts/static/reader.js` 负责目录、筛选、搜索和公式。归档页首次输入时加载标题索引。交互演示展开后在沙箱 iframe 中运行，和站点的本地存储隔离。
-- `scripts/static/likes.js` 负责 GitHub 同步。写入按顺序执行，遇到冲突重新读取并重试一次。同步失败时撤销对应操作，保留后续点击。
+- `scripts/static/likes.js` 负责 GitHub 同步。匿名浏览优先读取仓库的公开文件，已配置令牌的设备优先通过 API 获取最新收藏。写入按顺序执行，遇到冲突重新读取并重试一次。同步失败时撤销对应操作，保留后续点击。
 
 ## 调口味
 
