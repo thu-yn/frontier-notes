@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <title>前沿手记</title>
+  <rect width="64" height="64" rx="6" fill="oklch(49% 0.19 257)"/>
+  <g fill="oklch(98.5% 0.004 250)" font-family="PingFang SC, Noto Sans CJK SC, Microsoft YaHei, sans-serif" font-size="27" font-weight="600" text-anchor="middle">
+    <text x="32" y="28">手前</text>
+    <text x="32" y="56">记沿</text>
+  </g>
+</svg>
