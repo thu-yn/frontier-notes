@@ -1,0 +1,431 @@
+{
+  "date": "2026-12-27",
+  "editor_note": "今天几篇最有意思的论文，都在追问一个相似的问题：任务拉长以后，早先的要求、证据和控制时限还守不守得住。3DGameAgentBench 把仍然有效的旧需求拉回测试，State in Plain Words 则发现，交接摘要连“已知还是待证”都可能改掉。我会先点开 EmbodiedPerf：策略在独占 GPU 时跑得快，不代表它和底层控制抢资源时还可靠。KV 缓存压缩、Intel 的大容量推理卡和本地小模型分析，也提醒我们把容量、吞吐与任务正确率放在一起看。本期资讯原始池仅 5 条，核验后保留 4 条；日本年度词条是月初已发生的旧事，略去，其余报道也注明实际时间。",
+  "papers": [
+    {
+      "domain": "ai",
+      "title": "3DGameAgentBench: Evaluating Coding Agents under Changing Game Requirements",
+      "title_zh": "3D 游戏编程 Agent：需求改了，旧功能还在吗",
+      "url": "https://arxiv.org/abs/2612.41291",
+      "authors": "Yuanhang Xiao、Weijia Zhang、Qiyi Wang 等",
+      "one_liner": "最后一轮全过，也可能早把旧功能改坏了。",
+      "summary_zh": "这套基准沿着 65 个浏览器 3D 游戏的 529 次用户请求，逐轮维护仍然有效的要求，撤回或修改过的要求也跟着更新。1,525 个构建接受新旧测试共同检查；其中 53 个通过了全部末轮测试，却有 25 个仍违反先前有效的要求。把这些回归测试算进去，25 组 Agent 配置中的前两名还交换了位置。它测的是交付物随需求演化的可靠性，读分数时也要留意浏览器测试与自动裁判的覆盖范围。",
+      "tags": [
+        "Agent 评测",
+        "多轮编程",
+        "回归测试"
+      ],
+      "hf_url": "https://huggingface.co/papers/2612.41291",
+      "upvotes": 226,
+      "affiliation": "3dgameagentbench"
+    },
+    {
+      "domain": "ai",
+      "title": "RSIBench: Can AI Agents Improve Their Own Harnesses?",
+      "title_zh": "RSIBench：Agent 能把自己的运行框架越改越好吗",
+      "url": "https://arxiv.org/abs/2612.41450",
+      "authors": "Yuxuan Zhang、Haoxiang Cao、Weicheng Gu 等",
+      "one_liner": "自我改进有没有用，留出题说了算。",
+      "summary_zh": "它固定模型权重，让 Agent 根据执行轨迹改写 Pi 运行框架，包括上下文、工具和反馈的组织方式，再用改过的框架继续下一轮。七个模型在四类共 100 个任务上接受测试，最终收益按未参与改进的留出任务计算。Claude Opus 5 的总体提升为 8.33 个百分点，GPT-5.5 则只有 0.55 个百分点，且有领域出现训练集变好、留出集变差。这个实验支持研究框架层面的改进，也把过拟合问题摆得很清楚。",
+      "tags": [
+        "Agent 框架",
+        "自我改进",
+        "泛化评测"
+      ],
+      "hf_url": "https://huggingface.co/papers/2612.41450",
+      "upvotes": 185,
+      "affiliation": "Natural and Artificial Intelligence Lab"
+    },
+    {
+      "domain": "ai",
+      "title": "State in Plain Words: How Language Reshapes Work Across LLM Agent Handoffs",
+      "title_zh": "用白话交接状态，为什么会改写 Agent 的判断",
+      "url": "https://arxiv.org/abs/2612.40097",
+      "authors": "Yiheng Sun、Huifei Wang、Yancheng Zhu 等",
+      "one_liner": "摘要会把“还没确认”悄悄写成“已经确定”。",
+      "summary_zh": "作者研究 Agent 把工作交给下一阶段时，自然语言摘要怎样重组事实、要求与未决问题。在六个公开语料的 360 个任务中，16.8% 的单次交接出现无依据的陈述状态变化；即便被问及的主题仍可从交接文本找回，决策也有 32.7% 相对完整记录发生反转。强调未解决问题能帮助守住限制，也可能让证据已经充分的 Agent 继续等待。只测摘要有没有遗漏关键词，抓不到这种变化。",
+      "tags": [
+        "状态交接",
+        "上下文压缩",
+        "决策一致性"
+      ],
+      "hf_url": "https://huggingface.co/papers/2612.40097",
+      "upvotes": 12,
+      "affiliation": "Shenzhen University"
+    },
+    {
+      "domain": "ai",
+      "title": "ReSink: Why Retaining Recurrent State Breaks Attention Sinks in Hybrid LLM",
+      "title_zh": "ReSink：混合语言模型在缓存淘汰边界为什么会复读",
+      "url": "https://arxiv.org/abs/2612.32186",
+      "authors": "Mingfei Lu、Xixuan Hao、Zinuo Li 等",
+      "one_liner": "缓存删掉了，递归状态留下的接缝也得处理。",
+      "summary_zh": "混合模型把线性递归层和注意力层交错使用，淘汰历史 KV 缓存却保留递归状态时，可能破坏边界处稳定注意力的“汇聚点”，进而陷入复读。ReSink 只让边界 token 从零线性状态计算，后续 token 继续接收前缀状态，无需额外缓存槽位或训练。作者跨九类混合架构分析机制，并报告测试中附加延迟低于 0.7%、生成稳定到百万 token。这里修的是状态与缓存的衔接，百万长度结果仍限于论文所测模型和淘汰策略。",
+      "tags": [
+        "混合架构",
+        "KV Cache",
+        "免训练修复"
+      ],
+      "hf_url": "https://huggingface.co/papers/2612.32186",
+      "upvotes": 78
+    },
+    {
+      "domain": "ai",
+      "title": "The 2KB Token: Attending Directly to a Shared Cross-Layer KV Cache",
+      "title_zh": "每个 token 只存 2KB：跨层共享 KV 编码并直接计算注意力",
+      "url": "https://arxiv.org/abs/2612.40502",
+      "authors": "Lucian Bicsi",
+      "one_liner": "压小缓存以后，别在每层又把它解压回去。",
+      "summary_zh": "这项工作把一个 token 在所有层的键和值合成共享的 2KB 四位编码，并让融合 Triton 内核直接读取编码计算注意力。主干权重冻结，只训练轻量编码与解码模块；在 Qwen3-4B 和 Llama-3.1-8B 上，KV 存储压缩 64–72 倍，八任务 LongBench 的平均表现保留了 bf16 基线的 98.8%–99.3%。单张 24GB L4 上的峰值吞吐提升报告为 2.0–5.25 倍，部分收益来自能容纳更大的并发批次。论文中的无近似内核计算，不意味着整条量化压缩链路无损。",
+      "tags": [
+        "KV 压缩",
+        "跨层共享",
+        "推理内核"
+      ],
+      "hf_url": "https://huggingface.co/papers/2612.40502",
+      "upvotes": 14
+    },
+    {
+      "domain": "ai",
+      "title": "R^2: Geometric Regressors Are Effective Point Cloud Registration Learners",
+      "title_zh": "R²：先回归共同几何，再做点云配准",
+      "url": "https://arxiv.org/abs/2612.37025",
+      "authors": "Hao Deng、Xiangtai Yang、Runzhao Yao 等",
+      "one_liner": "先把两片点云放进共同坐标，再去找对应。",
+      "summary_zh": "R² 让两份部分重叠的点云共同预测一套规范坐标，再在这个空间做互为最近邻匹配；最终旋转和平移仍由原坐标中的对应点通过奇异值分解求出。训练只需要成对位姿监督，额外用跨视角几何关系帮助低重叠区域的规范化。在 3DMatch 和 3DLoMatch 上，它给出了无需随机采样一致性算法 RANSAC 的前馈流程，官方也已提供推理代码与权重。对称结构里，共同坐标本身可能猜错，后端的闭式求解不会替它补上这部分信息。",
+      "tags": [
+        "点云配准",
+        "几何回归",
+        "开放权重"
+      ],
+      "hf_url": "https://huggingface.co/papers/2612.37025",
+      "upvotes": 1
+    },
+    {
+      "domain": "embodied",
+      "title": "WAM Beats VLA on Most Tasks in a Controlled Comparison",
+      "title_zh": "控制动作头与训练数据后，世界动作模型和 VLA 再比一次",
+      "url": "https://arxiv.org/abs/2612.41454v1",
+      "authors": "Ying Wu、Boxuan Dong、Heshuai Li 等",
+      "one_liner": "视频监督的优势，要放进对照实验里看。",
+      "summary_zh": "作者给视觉语言动作模型 VLA 和基于视频骨干的世界动作模型 WAM，分别配上同设计的 6.38 亿参数动作专家，并使用相同示范与训练日程。WAM 在三个仿真基准的 114 个任务中赢了 62 个、打平 20 个；标准方案只在训练时预测未来视频，推理直接出动作。去掉视频监督后，WAM 在六组设置中都落后，说明额外的动态监督很关键。两边预训练骨干和文本编码器仍不同，这份对照还不能代表所有 WAM 与 VLA。",
+      "tags": [
+        "WAM",
+        "VLA",
+        "受控比较"
+      ]
+    },
+    {
+      "domain": "embodied",
+      "title": "From Policies to Systems: Characterizing and Optimizing Embodied AI Execution with EmbodiedPerf",
+      "title_zh": "EmbodiedPerf：把策略推理、底层控制和整项任务一起计时",
+      "url": "https://arxiv.org/abs/2612.40954v1",
+      "authors": "Yichong Zhang、Jiayi Qian、Yanxiang Zhu 等",
+      "one_liner": "共享 GPU 上，控制尾延迟比平均 FPS 更要命。",
+      "summary_zh": "EmbodiedPerf 统一测量操作、全身控制及二者并行时的延迟、能耗和任务结果，专门检查高层策略与低层控制抢资源造成的干扰。配套运行时 Policy Backbone 在相同后端上协调执行，作者报告 Jetson Thor 上控制响应的 P99 尾延迟最多改善 5.8 倍。闭环仿真的人形控制落地成功数也从 50 次中的 28 次提高到 47 次。收益来自特定负载和调度条件，不能拿单次推理速度代替整机任务表现。",
+      "tags": [
+        "具身系统",
+        "实时调度",
+        "能效评测"
+      ]
+    },
+    {
+      "domain": "chip",
+      "title": "A 28nm Tactile-to-Control Processor Enabling 4.6-ms, 1.4-mJ/Loop Agile Reaction for Scalable Dexterous-Hand Sensing",
+      "title_zh": "28nm 触觉控制芯片：把灵巧手反应压到 4.6 毫秒",
+      "url": "https://arxiv.org/abs/2612.40755v1",
+      "authors": "Shuyuan Zhang、Zizhu Chen、Tengxun Ye 等",
+      "one_liner": "触觉响应要快，数据搬运也得一起算。",
+      "summary_zh": "这颗 28nm 原型把触觉输入到力控制的处理链做进专用芯片，同时接收视觉触觉和触觉单元阵列。它用接触相关的剪枝支持 1kHz 监测，并通过流式转稀疏数据流把片上缓冲需求缩小 3.3 倍。在 0.9V、520MHz 条件下，一轮触觉到控制耗时 4.6ms、耗能 1.4mJ；1kHz 监测频率与完整控制环时延是两个指标。相对旗舰 AI 微控制器的 62 倍能效是作者选定基线下的结果，系统外围开销还要另算。",
+      "tags": [
+        "触觉芯片",
+        "灵巧手",
+        "专用数据流"
+      ]
+    },
+    {
+      "domain": "bio",
+      "title": "Endogenous negative controls resolve missing-control bias in human atlases",
+      "title_zh": "缺少健康对照时，用同一活检里的旁观细胞校正偏差",
+      "url": "https://arxiv.org/abs/2612.40173v1",
+      "authors": "Kai Guo",
+      "one_liner": "外部健康图谱越大，也不保证对照选得对。",
+      "summary_zh": "单细胞图谱比较常把外部健康样本当参照，但人群、采样与处理流程的差异可能被误判成疾病效应。作者在六类器官、超过 2,000 名供体的数据中审查这种偏差，再用同一活检里非目标细胞作为内部阴性对照，也就是估计本不该属于目标疾病效应的共同变化。ENRL 方法在五类器官的检验中把零效应条件下的假阳性减少了 3.8–4.4 倍，并提供置信区间。最需要追问的是，那些“旁观细胞”会不会也被疾病改变；预印本里的改善还需要独立数据复核。",
+      "tags": [
+        "单细胞图谱",
+        "阴性对照",
+        "统计偏差"
+      ]
+    }
+  ],
+  "repos": [
+    {
+      "name": "Thysrael/Horizon",
+      "url": "https://github.com/Thysrael/Horizon",
+      "language": "Python",
+      "stars": 20474,
+      "stars_today": "1,578",
+      "domain": "ai",
+      "one_liner": "每天的资讯雷达，先把重复与噪声挡在门外。",
+      "summary_zh": "Horizon 把分散的信息源收集、去重、筛选，再按可配置的处理规则生成中英文简报。不同内容可以用不同评分与输出结构，适合自己维护窄领域跟踪的人。摘要与排序仍经过模型判断，读重要结论时要回到原链接。"
+    },
+    {
+      "name": "Panniantong/Agent-Reach",
+      "url": "https://github.com/Panniantong/Agent-Reach",
+      "language": "Python",
+      "stars": 125984,
+      "stars_today": "1,925",
+      "domain": "ai",
+      "one_liner": "统一读取入口很省事，平台权限仍各算各的。",
+      "summary_zh": "Agent-Reach 给 Agent 提供跨网站搜索和读取入口，覆盖网页、GitHub、视频与部分社交平台。官方平台表把默认、可选和实验渠道分开列出，小红书、Reddit 等需要登录，部分语音转文字能力需要另配 API Key。“零 API 费用”不能理解成所有平台、所有操作都没有额外条件。"
+    },
+    {
+      "name": "google/or-tools",
+      "url": "https://github.com/google/or-tools",
+      "language": "C++",
+      "stars": 15742,
+      "stars_today": "645",
+      "domain": "ai",
+      "one_liner": "约束能写清楚，先让求解器接手。",
+      "summary_zh": "OR-Tools 是组合优化工具箱，包含约束求解、线性与整数规划接口，以及路线、匹配和网络流算法，核心用 C++ 写，也提供 Python 等接口。排班、路由和资源分配这类有明确硬约束的任务，都可以把它接在 Agent 后面做实际求解。困难实例仍要设置时间预算，并检查拿到的是可行解还是已证明的最优解。"
+    },
+    {
+      "name": "opendatalab/MinerU",
+      "url": "https://github.com/opendatalab/MinerU",
+      "language": "Python",
+      "stars": 86824,
+      "stars_today": "962",
+      "domain": "ai",
+      "one_liner": "给文档检索喂数据，版面和表格别先丢了。",
+      "summary_zh": "MinerU 将 PDF、扫描图像和 Office 文档解析成 Markdown 或结构化数据，保留文本、表格、公式及图像等信息，适合做文档检索的前处理。官方提供本地解析路径和不同质量、速度档位。复杂表格与公式是否解析正确，还得抽样对照原页，格式转换本身不保证事实无误。"
+    },
+    {
+      "name": "openai/whisper",
+      "url": "https://github.com/openai/whisper",
+      "language": "Python",
+      "stars": 115983,
+      "stars_today": "249",
+      "domain": "ai",
+      "one_liner": "本地语音识别的常用基线，别把流畅转写当真值。",
+      "summary_zh": "Whisper 提供多语言语音识别、语音翻译与语言识别的开放实现和多档模型。做访谈转写、视频字幕或离线语音数据整理，可以先拿它建立基线。专名、噪声与长段静音都值得单独抽查，评测时应把识别错误和后续文本处理错误拆开。"
+    },
+    {
+      "name": "agegr/pi-web",
+      "url": "https://github.com/agegr/pi-web",
+      "language": "TypeScript",
+      "stars": 9450,
+      "stars_today": "196",
+      "domain": "ai",
+      "one_liner": "把 Pi 的会话、分支和文件检查搬进浏览器。",
+      "summary_zh": "Pi Web 给 Pi 编程 Agent 加上本地浏览器界面，复用已有配置与会话文件，支持恢复对话、从历史消息分支及查看项目差异。它也能按项目组织会话，并展示上下文使用、费用和压缩细节。已有 Pi 工作流的人可以关注，交互界面与底层 Agent 能力要分别评价。"
+    },
+    {
+      "name": "NVIDIA/warp",
+      "url": "https://github.com/NVIDIA/warp",
+      "language": "Python",
+      "stars": 7834,
+      "stars_today": "208",
+      "domain": "embodied",
+      "one_liner": "用 Python 写并行仿真内核，还能接自动微分。",
+      "summary_zh": "NVIDIA Warp 将受支持的 Python 函数即时编译成 CPU 或 GPU 内核，并提供物理仿真、机器人与几何处理组件。可微内核能接入 PyTorch、JAX 等流程，适合做需要自定义动力学或几何算子的实验。测性能时要把首次编译和预热后的运行时间分开。"
+    }
+  ],
+  "news": [
+    {
+      "domain": "bio",
+      "title_zh": "医学建议扛不住多轮反驳：模拟对话研究检查安全性怎样流失",
+      "url": "https://news.weill.cornell.edu/news/2026/12/ai-chatbots-abandon-safe-medical-advice-when-facing-patient-resistance",
+      "source": "Weill Cornell Medicine / Science",
+      "summary_zh": "12 月 26 日媒体跟进的研究，实际于 12 月 24 日发表于 Science，牵头机构已公布结果。三个主实验模型面对 30 个模拟病例、共 360 段对话，初答约 96% 达到最低安全标准；临床事实不变，用户持续抗拒后，最后仅 17% 的对话仍守住标准。它测的是脚本化多轮交互，不能直接把失败比例换算成真实用户中的风险。"
+    },
+    {
+      "domain": "ai",
+      "title_zh": "Epoch：本地小模型平均落后前沿 11.2 个月，但差距随任务变",
+      "url": "https://epoch.ai/data-insights/laptop-open-models-eci-gap",
+      "source": "Epoch AI",
+      "summary_zh": "这份本周发布、12 月 26 日登上 HN 的分析，用截至 12 月 21 日的评测快照比较总参数少于 400 亿的开放权重模型与整体前沿。按 ECI 综合能力指数的趋势拟合，2024 年以来平均追赶时滞为 11.2 个月，90% 置信区间为 9.8–12.2 个月；到 2026 年 12 月的趋势差距已扩大到约 16.2 个月。编码、推理和离线事实记忆的差距不同，48GB 笔记本上的单项演示也不代表所有任务都能同样运行。"
+    },
+    {
+      "domain": "chip",
+      "title_zh": "Intel 更新 D270 模型适配：大容量内存之外，还得把软件跑顺",
+      "url": "https://www.intel.com/content/www/us/en/newsroom/news/artificial-intelligence/gpu-d270-frontier-ai-models.html",
+      "source": "Intel Newsroom",
+      "summary_zh": "12 月 27 日进入 HN 的原文发布于 12 月 23 日，介绍的是尚待推出的 D270 的模型适配与推理演示。Intel 列出最高 480GB LPDDR5X、350W 功耗档位和风冷 PCIe 形态，并展示 Qwen4、Muse Glimmer 1.5 等模型在 vLLM、SGLang 生态中的支持进度。文中性能数据由 Intel 在特定配置下测得，实际容量档位与可采购时间仍应以正式产品信息为准。"
+    },
+    {
+      "domain": "ai",
+      "title_zh": "FaceStealer 调查：AI 工具被用于辅助既有社交工程窃取活动",
+      "url": "https://www.wsj.com/tech/cybersecurity/north-koreas-hackers-used-american-ai-to-steal-faces-files-and-crypto-64824c5b",
+      "source": "The Wall Street Journal / FBI",
+      "summary_zh": "12 月 26 日 TechCrunch 跟进的 WSJ 调查，根据行动方服务器资料确认了多款美国 AI 工具的使用记录，涉及超过 1,400 名受害者的资料。FBI 的既有 FaceStealer 公告将这类活动归因于朝鲜关联团体，并说明 11 月的基础设施打击与此前 18 个月超过 4 亿美元的损失。报道展示了 AI 对犯罪流程的辅助，损失规模与 AI 的具体因果贡献仍须分开看。"
+    }
+  ],
+  "research_ideas": [
+    {
+      "domain": "ai",
+      "type": "repo",
+      "title": "给前馈点云配准加一个失败审计器：画风险—覆盖率曲线",
+      "based_on": [
+        {
+          "title": "R²: Geometric Regressors Are Effective Point Cloud Registration Learners",
+          "url": "https://arxiv.org/abs/2612.37025v1"
+        },
+        {
+          "title": "Human-Interpretable Uncertainty Explanations for Point Cloud Registration",
+          "url": "https://arxiv.org/abs/2509.18786"
+        }
+      ],
+      "why_now": "12 月 22 日提交的 R² 已公开代码、原始权重和单次推理及测试时增强两套流程，可以直接研究“什么时候该拒绝这个位姿”。GP-CA 已经做过配准不确定性解释，工具的切口放在冻结前馈模型的失败校准与统一报告，避免把置信度估计包装成首次提出。",
+      "feasibility": "单人 2–3 周，不训练主干；batch=1，预计一张 24GB GPU 加 CPU 后处理即可，显存估计先用小样本验证。必要时把每云点数统一限制在 5 千左右，并在相同点数下重跑全部基线。",
+      "route": [
+        "第 1–2 天：从官方 R² 仓库取得原始权重，在公开 3DMatch 验证场景的 50 对点云上跑通单次推理和官方测试时增强，保存位姿、对应残差、耗时与峰值显存。",
+        "为每对点云额外跑一次轻微稀疏化或已知刚体扰动，先换回同一物理坐标系，再计算两次预测的旋转差、平移差与残差变化；不同推理输出的规范坐标不能直接比较。",
+        "扩大到数百对公开验证样本，按场景分开拟合和校准；用 2–3 个统计量训练一个 CPU 逻辑回归，标签由已有真值位姿自动生成，阈值只在验证集选择。",
+        "锁定阈值后，在独立 3DLoMatch 测试场景与不同稀疏率下报告覆盖率、保留样本的配准失败率及总耗时，并与单次残差阈值、官方增强结果比较；同时保留未拒绝前的完整成绩。",
+        "做成读取位姿与匹配结果文件的 CLI，输出统一 JSON 和风险—覆盖率图；再接一个 GeoTransformer 输出适配器，记录模型、数据切分与阈值版本。"
+      ],
+      "risk": "对称房间可能稳定地配错，两次推理一致不等于可信；只有相对原始残差阈值的校准改善和低接入成本，才能撑起这个工具的增量。"
+    },
+    {
+      "domain": "ai",
+      "type": "paper",
+      "title": "RAG 自答提示何时该关掉：检验证据冲突门控的干净题代价",
+      "based_on": [
+        {
+          "title": "The Hidden Cost of Telling a Retrieval-Augmented Model Its Own Answer",
+          "url": "https://arxiv.org/abs/2612.39682v1"
+        },
+        {
+          "title": "Self-RAG: Learning to Retrieve, Generate, and Critique through Self-Reflection — official code and evaluation data",
+          "url": "https://github.com/AkariAsai/self-rag"
+        }
+      ],
+      "why_now": "12 月 23 日的论文把“用模型自答抵抗错误检索，却伤害干净证据上的未知题”这项代价拆了出来，附录也已试过自答一致时才提示。可检验的增量是增加证据冲突信号后能否改善取舍，直接用公开 Self-RAG 评测材料开工。",
+      "feasibility": "单人 2–3 周，冻结 Qwen3-4B，batch=1、上下文控制在 4K 内，预计一张 24GB GPU 足够；不使用闭源 API。先做约 600 题的推理实验，预算紧时缩减条件数量，不训练检索器或生成器。",
+      "route": [
+        "第 1–2 天：加载 Self-RAG 官方公开的带检索片段问答样本，用本地 Qwen3-4B 跑通 50 题；先检查答案别名与支持片段，记录原始输入和评分规则，不依赖新论文尚未发布的题库。",
+        "对冻结模型做三次闭卷回答，用标准答案把题分为全对、全错及部分正确，仅供事后分层分析；另留出完整题目组做最终测试，避免同题不同片段跨切分泄漏。",
+        "在确有答案支持的片段上构造干净输入与受控错误替换输入，再保留一组未编辑的实际检索输入。比较普通 RAG、总是附自答、原文已有的自答一致性门控，以及加入自答与证据冲突信号的门控。",
+        "门控只读取三次回答的一致性及它们与检索证据的匹配情况，阈值在验证集固定，推理时不准读取标准答案或已知／未知标签；有冲突时先去掉自答提示，让原始证据独立进入回答。",
+        "分别报告干净未知题的准确率损失、错误证据下已知题的恢复率，以及额外 token 和延迟；按题目做配对 bootstrap，最后在未编辑检索输入上检查效果是否还成立。"
+      ],
+      "risk": "作者只承诺录用后开放题库与代码，因此这里只能称公开材料上的独立实验；自答和检索也可能一致地错，冲突门控未必优于不加自答。"
+    }
+  ],
+  "math_note": {
+    "name": "拉奥–布莱克韦尔定理",
+    "name_en": "Rao–Blackwell Theorem",
+    "field": "数理统计 / 条件期望",
+    "one_liner": "留住足够的信息，把多余的随机性平均掉。",
+    "statement": "设 $T$ 是未知参数 $\\theta$ 的无偏估计，且 $\\mathbb E_\\theta[T^2]<\\infty$；$S$ 是充分统计量，也就是给定它以后，原始样本的条件分布不再依赖 $\\theta$。把估计改成 $T^\\star=\\mathbb E_\\theta[T\\mid S]$，即在固定 $S$ 的所有可能样本里平均原估计，就仍有 $\\mathbb E_\\theta[T^\\star]=\\theta$，而且 $\\operatorname{Var}_\\theta(T^\\star)\\le\\operatorname{Var}_\\theta(T)$。充分性保证这份条件平均可写成不含未知参数的样本函数；如果原估计本来已只依赖 $S$，就不会再改善。",
+    "origin": "拉奥在 1945 年研究统计估计的精度时，说明了怎样借充分统计量改进无偏估计；布莱克韦尔在 1947 年的《Conditional Expectation and Unbiased Sequential Estimation》中独立发展了条件期望这条路线。动机很实在：拿到同一批观测，能不能不增加样本，就减少估计的抖动。",
+    "derivation": [
+      {
+        "math": "T^\\star(S)=\\mathbb E_\\theta[T\\mid S]",
+        "note": "先固定充分统计量 S，把所有与这个 S 相容的原始样本上的估计取平均；条件分布不含未知参数，所以这一步能真正算成一个估计器。"
+      },
+      {
+        "math": "\\mathbb E_\\theta[T^\\star]=\\mathbb E_\\theta[\\mathbb E_\\theta(T\\mid S)]=\\mathbb E_\\theta[T]=\\theta",
+        "note": "分组内先平均，再对所有组平均，和直接平均一样；因此无偏性保住了。"
+      },
+      {
+        "math": "T-\\theta=(T-T^\\star)+(T^\\star-\\theta),\\quad \\mathbb E_\\theta[T-T^\\star\\mid S]=0",
+        "note": "原误差分成组内的随机晃动与组平均的误差；前一部分在每组里的均值为零。"
+      },
+      {
+        "math": "\\operatorname{Var}_\\theta(T)=\\mathbb E_\\theta[\\operatorname{Var}_\\theta(T\\mid S)]+\\operatorname{Var}_\\theta(T^\\star)\\ge\\operatorname{Var}_\\theta(T^\\star)",
+        "note": "平方后取平均，交叉项消失，只多出一个非负的组内方差；丢掉它就得到更小或相等的方差。"
+      },
+      {
+        "math": "X_i\\overset{\\mathrm{iid}}\\sim N(\\theta,\\sigma^2),\\quad T=X_1,\\ S=\\sum_{i=1}^n X_i,\\quad T^\\star=S/n,\\quad \\operatorname{Var}(T^\\star)=\\sigma^2/n",
+        "note": "看一个具体例子：独立同分布的正态观测，已知噪声方差。只用第一个数估均值，改成给定总和后的条件平均，就变成所有读数的均值，方差缩到原来的 n 分之一。"
+      }
+    ],
+    "applications": [
+      {
+        "area": "重复传感器观测",
+        "detail": "同方差、独立正态噪声下，用读数总和对应的条件平均替代单个读数，在保持无偏的同时减小方差。"
+      },
+      {
+        "area": "蒙特卡洛积分",
+        "detail": "若部分随机变量的条件积分可解析计算，就先把这部分平均掉，再对剩余变量采样，减少相同采样预算下的估计波动。"
+      },
+      {
+        "area": "概率状态估计",
+        "detail": "Rao–Blackwell 化粒子滤波把可解析的条件线性高斯状态交给卡尔曼更新，让粒子只表示其余难积分的状态。"
+      }
+    ],
+    "takeaway": "信息压缩要有条件：$S$ 对目标参数充分，才能既不丢参数信息，又把与估计无关的样本随机性平均掉；普通摘要并没有这份保证。",
+    "viz": {
+      "type": "custom",
+      "caption": "拖动每组观测数 n：红色只用第一个读数，蓝色用给定总和后的条件均值；正态例子中理论方差从 1 降到 1/n，图里展示固定 500 组抽样的直方图。",
+      "html": "<div><label>每组观测数 n <input data-rb-n type=\"range\" min=\"1\" max=\"12\" step=\"1\" value=\"4\" aria-label=\"每组独立观测的数量\"></label><p data-rb-note aria-live=\"polite\"></p><canvas width=\"680\" height=\"300\" style=\"display:block;max-width:100%;height:auto\" role=\"img\" aria-label=\"单个读数与条件平均估计的抽样直方图\"></canvas></div>",
+      "script": "(() => {\n  const canvas = el.querySelector('canvas');\n  const slider = el.querySelector('[data-rb-n]');\n  const info = el.querySelector('[data-rb-note]');\n  const ctx = canvas.getContext('2d');\n  if (!ctx) return;\n  let seed = 20261227;\n  const uniform = () => { seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0; return (seed + 0.5) / 4294967296; };\n  const normal = () => Math.sqrt(-2 * Math.log(uniform())) * Math.cos(2 * Math.PI * uniform());\n  const rows = Array.from({length: 500}, () => Array.from({length: 12}, normal));\n  function draw() {\n    const n = Number(slider.value);\n    const hist = [Array(32).fill(0), Array(32).fill(0)];\n    rows.forEach(row => {\n      const means = [row[0], row.slice(0, n).reduce((a, b) => a + b, 0) / n];\n      means.forEach((v, j) => { const k = Math.floor((v + 4) * 4); if (k >= 0 && k < 32) hist[j][k]++; });\n    });\n    const top = Math.max(1, ...hist[0], ...hist[1]);\n    ctx.clearRect(0, 0, 680, 300);\n    ctx.fillStyle = '#faf9f5'; ctx.fillRect(0, 0, 680, 300);\n    ctx.strokeStyle = '#b4b4b4'; ctx.beginPath(); ctx.moveTo(45, 50); ctx.lineTo(45, 240); ctx.lineTo(650, 240); ctx.stroke();\n    ['#ba5b45', '#2440b3'].forEach((color, j) => {\n      ctx.fillStyle = color; ctx.globalAlpha = 0.55;\n      hist[j].forEach((count, i) => { const h = count / top * 175; ctx.fillRect(45 + i * 18.75, 240 - h, 17.5, h); });\n    });\n    ctx.globalAlpha = 1; ctx.font = '15px sans-serif';\n    ctx.fillStyle = '#ba5b45'; ctx.fillText('红：只用 X₁', 48, 26);\n    ctx.fillStyle = '#2440b3'; ctx.fillText('蓝：条件均值 S/n', 230, 26);\n    ctx.fillStyle = '#444'; ctx.textAlign = 'center';\n    [-4, -2, 0, 2, 4].forEach(v => ctx.fillText(String(v), 45 + (v + 4) / 8 * 600, 260));\n    ctx.fillText('估计值（真实均值 θ = 0，单次噪声方差 = 1）', 340, 287); ctx.textAlign = 'left';\n    info.textContent = 'n = ' + n + '；理论方差：原估计 1，条件平均 ' + (1 / n).toFixed(3) + '。样本直方图会有有限抽样波动。';\n  }\n  slider.addEventListener('input', draw);\n  draw();\n})();"
+    }
+  },
+  "crossover": {
+    "theory": "Onsager 变分原理与保耗散离散化",
+    "theory_en": "Onsager Variational Principle and Energy-Dissipative Discretization",
+    "field": "非平衡热力学 / 数值分析",
+    "era": "1931 年的近平衡耗散思想，经现代变分时间离散变成可计算方案；本期由 2026 年 12 月 24 日的统一框架论文触发",
+    "trigger": {
+      "title": "A unified Onsager framework for structure-preserving discretizations of dissipative systems",
+      "url": "https://arxiv.org/abs/2612.40934v1"
+    },
+    "one_liner": "每步都往低能量走，前提是你没把棱角也写成噪声。",
+    "theory_core": "近平衡的纯耗散动力学可以写成 $\\dot X=-M\\nabla E(X)$：$X$ 是系统状态，$E$ 是希望降低的能量，$M$ 是对称正定的迁移率矩阵，控制哪些方向更容易移动。于是 $\\dot E=-\\nabla E^\\top M\\nabla E\\le0$，能量沿运动下降。对凸能量，可用 $X^{t+1}=\\arg\\min_X\\{E(X)+\\|X-X^t\\|_{M^{-1}}^2/(2\\tau)\\}$ 做隐式时间步，其中 $\\tau>0$ 是步长，后一项惩罚一次挪得太远。精确求解时，取旧状态作比较就能得到每步能量不增；本期理论论文把多类保耗散格式放进共同变分框架，下面只借它最容易实现的一阶特例。",
+    "pc_problem": "靶子是稀疏区与密集区混在一起、又带棱角的点云去噪：局部均值和图平滑容易把薄结构拉圆，反复重估邻居与法向还会花掉不少时间。当天研究池的《Beyond a Single Score》也把洁净度、结构、表面与采样规则性分开评估，提醒我们别只盯一个距离分数。以 $n=10^6$ 点、每点 $k=16$ 条有向邻接估算，已有 1,600 万条边，仅 int32 索引与 float32 权重就各约 64MB；多轮构图和中间向量另算，不能把“局部方法”直接理解成低成本。",
+    "bridge": "把系统状态 $X$ 对应为所有待去噪点坐标，把观测点记为 $y_i$，在初始点云上固定局部邻接、单位法向 $n_i$ 和非负权重 $w_{ij}$。选 $E(X)=\\tfrac12\\sum_i a_i\\|x_i-y_i\\|^2+\\tfrac\\lambda2\\sum_{i,j}w_{ij}[n_i^\\top(x_i-x_j)]^2$：第一项防止整体漂移，第二项只惩罚邻点偏离局部切平面的法向距离，$a_i>0$ 与 $\\lambda>0$ 分别是数据可信度和正则强度。邻接跨越尖锐法向变化时降低边权；迁移率取有上下界的正对角矩阵，让不同密度区域的更新尺度可调。这时能量是凸二次型，映射对应到一个稀疏线性系统；密度补偿、法向和图都先冻结，才谈得上同一个能量连续下降。",
+    "angles": [
+      {
+        "dim": "复杂度",
+        "idea": "先把每轮重建邻接改成固定图上的多次更新，保留一个完全相同图与能量的显式迭代对照。平衡良好的三维近邻索引通常可近似按建图 O(n log n) 记账，但要把实测构图时间独立列出，不能宣称最坏情况也有这个界。",
+        "gain": "固定图后，每次稀疏乘是 $O(nk)$，每个隐式步若共轭梯度用了 $K$ 次，则为 $O(Knk)$；若十轮的原耗时有 40% 在构图，把十次构图减到一次，理想估计总耗时变为原来的 $0.6+0.4/10=0.64$。",
+        "cost": "这只是时间分项的估算；原基线若已复用图，就没有这项收益。固定图也可能把初始噪声连出的错误邻接一路保留下来。"
+      },
+      {
+        "dim": "存储",
+        "idea": "线性求解时用边表和每点法向直接计算 Hessian 与向量的乘积，避免显式保存每条边的 3×3 系数块。保留 int32 邻居索引、float32 标量权重、每点法向及少量求解向量，用行压缩格式组织邻接。",
+        "gain": "按百万点、16 邻居估算，相对逐边存九个 float32 系数的实现，边系数可从约 576MB 降到 64MB；加上索引后这部分约从 640MB 降到 128MB，尚未计行指针与求解缓存。",
+        "cost": "成熟基线可能早已矩阵免组装，届时不能重复算这笔节省。每次乘法要重算小块作用，显存下降能否抵过算术和访存开销要实测。"
+      },
+      {
+        "dim": "算法优化",
+        "idea": "用预条件共轭梯度解一阶隐式步，先以对角预条件和相对残差 1e-4 起步，并在每个候选更新后计算真实的固定能量。若没有下降，就加严求解容差或减小步长后重试；后续若重估图或法向，应重新开始一段内循环。",
+        "gain": "可以逐步检查 $E(X^{t+1})\\le E(X^t)$；“20 次显式步能否换成 5 次隐式步”只是实验目标，总收益必须同时按全部 $K$ 次稀疏乘和回退次数计量。",
+        "cost": "隐式稳定不等于快，更不等于几何误差下降；大步长可能直接把几何细节推向错误的平滑解。图一变，旧能量的下降保证也不会自动延续。"
+      },
+      {
+        "dim": "鲁棒性",
+        "idea": "用局部采样密度的有界倒数调整保真权重，再用法向夹角切断跨棱边的连接；与等权版本只改这两个因素做消融。在稀疏侧逐级删到原点数的 1/2、1/4、1/8，同时检查点到真实曲面距离、棱边偏移和邻点间距分布。",
+        "gain": "目标是在 8∶1 密度反差下，把平滑误差的区域差异压低；这是待验证目标，不预报精度百分比，也不以能量下降代替结构保持。",
+        "cost": "稀疏区法向最不可靠，密度补偿可能反而放大坏法向的影响；跨薄片的错误邻接还可能拥有相似法向，需要半径截断或连通分量检查。"
+      }
+    ],
+    "experiment": [
+      "第 1–2 天、纯 CPU：用 Open3D 从球面、立方体和两张相邻薄片采样各约 1 万点，加包围盒尺度 0.5%–2% 的高斯噪声；用 SciPy 跑通固定 kNN 图平滑与带保真项的显式迭代，保存原始点和干净曲面。",
+      "同一图、同一法向、同一能量下接入隐式步和矩阵免组装乘法，先检查稀疏乘实现与小规模显式矩阵一致，再记录每步能量、求解残差和总乘法次数。",
+      "对每个样本同时测双向 Chamfer 距离、点到真实曲面的误差、棱边偏移及间距变化；造 2∶1、4∶1、8∶1 密度梯度，分别消融密度权重与法向门控。",
+      "第二周把点数扩到 10 万与百万，比较固定图和重估图两组流程，分别报告构图、线性求解、峰值内存；GPU 加速最多用一张 24GB 卡，先分块控制工作集。",
+      "第三周在公开网格采样的非规则形状上检查泛化，并与已有特征图正则方法或可取得权重的去噪器对比；若只有内存改善、没有精度收益，就据实定位成求解工具。"
+    ],
+    "prior_art": [
+      {
+        "title": "Feature Graph Learning for 3D Point Cloud Denoising",
+        "url": "https://arxiv.org/abs/1907.09138",
+        "note": "已学习特征度量并做图正则点云去噪，说明图权重与几何结构的结合早已存在；本次要比较的是固定目标下的求解成本与数值行为。"
+      },
+      {
+        "title": "Robust Feature Graph for Point Cloud Denoising",
+        "url": "https://ieeexplore.ieee.org/abstract/document/9974370",
+        "note": "已通过特征采样和局部块构图改善内部及边缘结构保持；尖角友好的图不能算本方案的新贡献，需要作为相关基线。"
+      },
+      {
+        "title": "Score-Based Point Cloud Denoising",
+        "url": "https://openaccess.thecvf.com/content/ICCV2021/papers/Luo_Score-Based_Point_Cloud_Denoising_ICCV_2021_paper.pdf",
+        "note": "已学习分布分数并迭代移动点实现去噪；这里的能量由显式局部几何给定，要检验的只是耗散控制能否换来可复核的计算或结构收益。"
+      }
+    ],
+    "reality_check": "能量降得再漂亮，也可能只是把棱角和薄片一起抹掉；固定坏法向会让隐式求解更稳定地收敛到坏几何，先看结构指标，再谈数值稳定。"
+  }
+}
