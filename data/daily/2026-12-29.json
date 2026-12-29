@@ -1,0 +1,439 @@
+{
+  "date": "2026-12-29",
+  "editor_note": "今天最想推荐的是那篇比较机器人两类骨干的对照实验：把动作专家和示教数据对齐以后，再看视频监督究竟带来了什么。Agent 这边也在补同一门功课，多轮改需求要检查旧功能，自我改进要拿留出任务验收。另一条线是把成本拆细：KV 缓存如何直接参与计算，GPU 内部不同裸片怎样争抢资源，都比单看参数量更接近部署现场。新闻里的鱼细胞激光则提醒我，漂亮演示背后的样品处理和供能条件，也得一起读。",
+  "story": {
+    "title": "六十张绿色贴纸",
+    "field": "经济学 / 信息设计",
+    "paragraphs": [
+      "阿岚替社区影院处理一百台旧投影机，清点表上有四十台完好、六十台故障。买家看不到逐台检测结果，却都知道这个比例；按统一售价算，买到好机净赚一百元，买到坏机净亏一百元，所以只有好机概率超过一半，他们才愿意掏钱。阿岚觉得办法只有一个：给四十台好机各附一份报告，余下的留在仓库。这样能卖四十台；若一份报告也不给，连第一台都卖不出去。",
+      "开卖前，她请独立质检员公布并锁定另一套规则：所有好机贴绿签，再从六十台坏机里随机抽二十台也贴绿签，余下贴红签。逐台报告封存到次日，机器编号也不透露质量。规则就挂在收银台上，绿签从未被叫作合格证。买家算完反倒排起了队：绿签机里四十台好、二十台坏，随机拿一台，好机概率是三分之二。当天检测结果尚未公开，六十台绿签机都找到了愿意买下它的人；红签机则无人问津。",
+      "下一场义卖仍是一百台、四十台完好，贴签办法和价格也照旧。管理员只加了一条：付款前，每个人都能打开自己那台机器的完整检测报告。绿签队伍很快散了，二十台坏机被放回桌上，最后还是只卖出四十台。阿岚把两场的售货单并排摆好：她并没让一台坏机变好；上一次，买家是在六十台混在一起的机器里做选择，这一次，他们能逐台挑开了。"
+    ],
+    "principle": "贝叶斯劝说",
+    "explanation": "这是信息设计中的贝叶斯劝说：发送者先可信地承诺一套公开的信号规则，接收者知道这套规则，再依据看到的信号更新判断并行动。Kamenica 与 Gentzkow 在 2011 年系统研究了这种机制。故事是虚构的固定库存例子：绿签出现的比例为六成，其中好机占三分之二；红签四成，全是坏机，合起来仍是四成好机。信息没有改变总体质量，却让更多机器进入买家愿意接受的概率区间；买家了解规则，照样可能接受。这里假定买家只按预期净收益决策，信号可信、当场不能进一步验机，也没有额外退款或保修。第三段加入逐台报告，原来的混合信号就失去了作用；故事只演示机制，没有声称这套贴签方案最优。",
+    "source": {
+      "title": "Emir Kamenica、Matthew Gentzkow · Bayesian Persuasion · American Economic Review 101(6), 2590–2615 (2011)",
+      "url": "https://web.stanford.edu/~gentzkow/research/BayesianPersuasion.pdf"
+    }
+  },
+  "math_note": {
+    "name": "调和函数的最大值原理",
+    "name_en": "Maximum Principle for Harmonic Functions",
+    "field": "偏微分方程 / 势理论",
+    "one_liner": "没有内部的源，边界就替整个区域守住了上下限。",
+    "statement": "设 $\\Omega\\subset\\mathbb{R}^n$ 是非空有界开集，实值函数 $u$ 在内部二阶连续可微，在闭包上连续，即 $u\\in C^2(\\Omega)\\cap C(\\overline\\Omega)$。若 $\\Delta u=\\sum_{i=1}^n\\partial_{ii}u=0$，也就是各坐标方向的二阶变化相加为零，称它为调和函数。那么 $\\max_{\\overline\\Omega}u=\\max_{\\partial\\Omega}u$，最小值也同样等于边界最小值；这里 $\\partial\\Omega$ 表示边界。换成均匀材料的稳态温度，就是没有内部热源时，板内不会比最热的边界更热。这里讲的是弱最大值原理；它本身不承诺方程一定有解。",
+    "origin": "十九世纪的势理论关心一个很具体的问题：知道边界的电势或温度，能不能管住内部的解？高斯在 1839 年已能从调和函数的平均值性质得到这类结论，霍普夫于 1927 年把最大值原理推进到更一般的二阶椭圆方程。这里保留最基本的拉普拉斯方程情形，证明按 MIT《18.156 Differential Analysis II》Lecture 1–2 的 Lemma 1.2 核对：加一个很小的弯曲项，让内部最高点变成不可能。",
+    "derivation": [
+      {
+        "math": "\\Delta u=0,\\qquad M=\\max_{\\partial\\Omega}u",
+        "note": "先把边界最高值记成 M。区域有界、函数在闭包上连续，所以相关最大值确实能取到；我们要排除内部超过它的可能。"
+      },
+      {
+        "math": "v_\\varepsilon(x)=u(x)+\\varepsilon\\lVert x\\rVert^2,\\qquad\\Delta v_\\varepsilon=2n\\varepsilon>0",
+        "note": "取任意正数 ε，给原函数加上一点向上弯的抛物面。原来二阶变化之和为零，现在严格为正，这个严格符号是证明的突破口。"
+      },
+      {
+        "math": "x_*\\in\\Omega\\text{ 为极大点}\\quad\\Longrightarrow\\quad\\partial_{ii}v_\\varepsilon(x_*)\\le0\\quad\\Longrightarrow\\quad\\Delta v_\\varepsilon(x_*)\\le0",
+        "note": "如果改过的函数在内部达到最大值，沿任意坐标方向看过去都应当向下弯或持平，二阶导数之和就不能为正。这与上一步冲突，所以它的最大值只能在边界取到。"
+      },
+      {
+        "math": "u(x)\\le v_\\varepsilon(x)\\le\\max_{\\partial\\Omega}v_\\varepsilon\\le M+\\varepsilon R^2",
+        "note": "用半径 R 足够大的球装下整个闭区域。边界上额外加的抛物面最多贡献 εR²，于是这个小余量也约束了每个内部点。"
+      },
+      {
+        "math": "\\varepsilon\\downarrow0\\quad\\Longrightarrow\\quad\\min_{\\partial\\Omega}u\\le u(x)\\le\\max_{\\partial\\Omega}u",
+        "note": "把人为加上的弯曲缩到零，得到上界。再对负的 u 重做同一个论证，就得到下界；把边界也包含进来，便得到陈述中的最大值与最小值相等关系。"
+      }
+    ],
+    "applications": [
+      {
+        "area": "稳态导热",
+        "detail": "在导热系数恒定、内部没有热源的模型里，用边界温度直接检查数值结果是否出现虚假的过热或过冷。"
+      },
+      {
+        "area": "静电边值问题",
+        "detail": "无电荷区域内的电势满足拉普拉斯方程，最大值原理既约束电势范围，也能证明相同边界电势下的解唯一。"
+      },
+      {
+        "area": "数值偏微分方程",
+        "detail": "设计满足离散最大值原理的网格格式，可以抑制非物理过冲；连续方程的结论需要离散格式另外继承。"
+      }
+    ],
+    "takeaway": "对两组满足相同拉普拉斯方程的解 $u,v$，差仍然调和，因此 $\\lVert u-v\\rVert_{\\infty,\\overline\\Omega}\\le\\lVert u-v\\rVert_{\\infty,\\partial\\Omega}$：边界数据的最大误差，不会被无源内部继续放大。",
+    "viz": {
+      "type": "custom",
+      "caption": "拖动 a、b 改变方板边界温度，q=0 时整块板的温度都落在边界上下限内。再增加内部热源 q：边界保持原样，内部却可能超过上限，此时拉普拉斯不再为零。颜色和采样极值由一个解析函数直接计算，不是数值求解结果。",
+      "html": "<div style=\"font:14px system-ui;color:#233a3b\"><div style=\"display:flex;flex-wrap:wrap;gap:12px\"><label>a <input data-a type=\"range\" min=\"-1\" max=\"1\" step=\"0.05\" value=\"0.6\" aria-label=\"边界系数 a\"></label><label>b <input data-b type=\"range\" min=\"-1\" max=\"1\" step=\"0.05\" value=\"0.5\" aria-label=\"边界系数 b\"></label><label>内部热源 q <input data-q type=\"range\" min=\"0\" max=\"30\" step=\"1\" value=\"0\" aria-label=\"内部热源强度 q\"></label></div><canvas width=\"580\" height=\"310\" style=\"display:block;width:100%;max-width:580px\" aria-label=\"方板温度热图及边界上下限\"></canvas><p data-info style=\"line-height:1.7;margin:0\" aria-live=\"polite\"></p></div>",
+      "script": "(()=>{const a=el.querySelector('[data-a]'),b=el.querySelector('[data-b]'),q=el.querySelector('[data-q]'),canvas=el.querySelector('canvas'),info=el.querySelector('[data-info]'),ctx=canvas.getContext('2d');function draw(){const av=+a.value,bv=+b.value,qv=+q.value,n=80,size=240,left=24,top=36;let peak=-Infinity,px=0,py=0;const temp=(x,y)=>20+8*av*x+8*bv*x*y+qv*(1-x*x)*(1-y*y);ctx.clearRect(0,0,580,310);ctx.fillStyle='#faf8f1';ctx.fillRect(0,0,580,310);for(let iy=0;iy<=n;iy++){for(let ix=0;ix<=n;ix++){const x=-1+2*ix/n,y=1-2*iy/n,v=temp(x,y);if(v>peak){peak=v;px=ix;py=iy;}if(ix<n&&iy<n){const t=Math.max(0,Math.min(1,(temp(x+1/n,y-1/n)-4)/56));ctx.fillStyle='hsl('+(225-225*t)+',72%,58%)';ctx.fillRect(left+ix*size/n,top+iy*size/n,size/n+0.5,size/n+0.5);}}}const lo=20-8*Math.abs(av)-8*Math.abs(bv),hi=40-lo;ctx.strokeStyle='#233a3b';ctx.lineWidth=2;ctx.strokeRect(left,top,size,size);ctx.beginPath();ctx.arc(left+px*size/n,top+py*size/n,5,0,2*Math.PI);ctx.strokeStyle='#ffffff';ctx.lineWidth=3;ctx.stroke();ctx.fillStyle='#233a3b';ctx.font='14px system-ui';ctx.fillText('方板：−1 ≤ x,y ≤ 1',24,22);ctx.fillText('边界温度下限：'+lo.toFixed(1),295,60);ctx.fillText('边界温度上限：'+hi.toFixed(1),295,91);ctx.fillText('网格采样最大值：'+peak.toFixed(1),295,132);ctx.fillText('白圈标出一个采样最高点',295,165);ctx.fillText(qv===0?'Δu = 0：无内部热源':'Δu = −2q(2−x²−y²)',295,212);ctx.fillText(qv===0?'最高值受边界约束':'内部热源改变了方程',295,243);ctx.fillText('固定色标：蓝 4 → 红 60',24,300);info.textContent='u(x,y)=20+8ax+8bxy+q(1−x²)(1−y²)；a='+av.toFixed(2)+'，b='+bv.toFixed(2)+'，q='+qv.toFixed(0)+'。'+(qv===0?'边界最高温与全域最高温一致。':(peak>hi+0.05?'边界未变，内部已超过边界最高温。':'方程已含热源；当前参数下内部还未超过边界最高温。'));}for(const input of [a,b,q])input.addEventListener('input',draw);draw();})();"
+    }
+  },
+  "crossover": {
+    "theory": "随机分批方法与无偏交互估计",
+    "theory_en": "Random Batch Methods and Unbiased Interaction Estimation",
+    "field": "随机数值分析 / 粒子系统",
+    "era": "2018 年 Jin、Li、Liu 的预印本提出粒子系统随机分批方法，2020 年发表于 JCP；本期由随机分批 Ewald 的新工作触发",
+    "trigger": {
+      "title": "Random Batch Ewald with Prolates for Molecular Dynamics Simulations of Charged Systems",
+      "url": "https://arxiv.org/abs/2612.41828v1"
+    },
+    "one_liner": "每步少算一些点对，但把抽中的概率算进账里。",
+    "pc_problem": "靶子是粗对齐之后的稠密核相关配准：让两帧点云的高斯密度尽量重合，直接实现需要对所有源点与目标点求和。两边各 $10^5$ 点，就有 $10^{10}$ 个点对；若显式保存一个 float32 核矩阵，单这一块就约 40 GB，这是按元素数计算的估计。分块求和已能避免存矩阵，FilterReg 还能用高斯滤波加速；本提案必须和这两种实现比较。最近邻 ICP 也要作为端到端基线，它没有这里的全点对成本。",
+    "theory_core": "若某个点受到的平均交互为 $F_i=M^{-1}\\sum_{j=1}^M K_{ij}$，$M$ 是目标点数、$K_{ij}$ 是一对点的贡献，可以每步只均匀独立抽 $p$ 个目标下标 $J_b$，用 $\\widehat F_i=p^{-1}\\sum_{b=1}^pK_{iJ_b}$ 代替。当前点的位置固定时，$\\mathbb E[\\widehat F_i]=F_i$，有限方差下均方误差随 $1/p$ 缩小。若按非均匀概率 $q_i(j)>0$ 抽样，就把单次贡献改成 $K_{ij}/(M q_i(j))$，仍然无偏。本期触发论文是在傅里叶模态上抽样，下面改在点对上抽样；它的分子动力学误差保证不能直接搬来替配准收敛担保。",
+    "bridge": "把粒子位置对应到变换后的源点 $Rx_i+t$ 和固定目标点 $y_j$；交互核改成 $k_\\sigma(a,b)=\\exp[-\\lVert a-b\\rVert^2/(2\\sigma^2)]$，其中 $\\sigma$ 是几何匹配尺度。优化目标固定为 $J(R,t)=(NM)^{-1}\\sum_{i,j}k_\\sigma(Rx_i+t,y_j)$，$N$ 为源点数、$R$ 为旋转、$t$ 为平移；抽样估计的是它对刚体参数的梯度，而不是先估一个概率再代进 EM 的归一化分母。目标点空间分区对应抽样层，各层配额对应交互预算。核相关、随机动力学配准都已有工作；这里待验证的增量，是为固定核相关目标配上空间重要性抽样和在线梯度方差预算，测清密度变化时还省不省时间。",
+    "angles": [
+      {
+        "dim": "复杂度",
+        "idea": "先保留同一个核相关目标和刚体更新器，只将每个源点对全部目标点的求和换成有放回的小批抽样，每次迭代重新抽。宽核阶段用较小批量，核变窄后根据独立重复抽样估出的梯度方差增大批量，避免优化后期被随机误差推着乱走。",
+        "gain": "每轮核贡献计算从 $O(NM)$ 变成 $O(Np)$。$M=10^5,p=64$ 时，点对数从 $10^{10}$ 降到 $6.4\\times10^6$，约少 1560 倍；这是算术量比值，墙钟加速还要扣除采样成本和额外迭代。",
+        "cost": "窄核与低重叠时，大多数均匀抽到的点几乎没有贡献，梯度相对方差会很大；迭代数若增加同样的量级，计算量优势就消失。"
+      },
+      {
+        "dim": "存储",
+        "idea": "目标点按空间分区连续存放，源点按小块处理；每块抽样、算核、累加梯度后立即释放临时量。给每个块保留随机种子和实际抽样概率，复核时可以重放，避免保存所有点对及自动求导中间张量。",
+        "gain": "点坐标与分区索引为 $O(N+M)$，临时量控制为 $O(Bp)$，$B$ 为块内源点数。以 $B=1024,p=64$ 计，一张 float32 权重表约 0.26 MB，显式全矩阵则约 40 GB；相对精确分块实现的额外内存收益可能很小。",
+        "cost": "必须一并报告分区索引、梯度缓冲和框架缓存。若 GPU 端没有融合计算，坐标差、指数值和反向图仍会把临时内存放大数倍。"
+      },
+      {
+        "dim": "算法优化",
+        "idea": "在固定目标点上建空间分区，用附近单元的便宜贡献上界分配更多抽样概率，同时混入一部分全局均匀抽样，使每个目标点都有正概率。每一步先冻结这张提议分布，再按实际概率加权估计核梯度；对离散选点与概率计算停止求导。用一个固定验证点对子集检查进展，批量不足就加预算，结束时在小规模样本上精确复核。",
+        "gain": "若重要性抽样把梯度估计方差降到均匀抽样的四分之一，同等均方误差下可把 $p=128$ 降到 $32$；这是待检验的目标，不沿用分子动力学论文的收益数字。",
+        "cost": "概率下界太小会产生巨大的重要性权重；硬截断权重则引入偏差。搜索、归一化概率和重建提议分布的耗时都必须计入，验证子集上的改进也不保证全目标单调。"
+      }
+    ],
+    "experiment": [
+      "第 1–2 天，纯 CPU：用 NumPy 在各 2048 点的合成点云上跑通精确分块核相关梯度与小角度刚体精修，有限差分核对梯度，并记录内存和迭代时间。",
+      "第 3–5 天：固定同一批姿态和核宽，比较均匀抽样 p=32、64、128 的梯度偏差与均方误差；至少 20 个随机种子，先确认概率权重和有放回抽样实现正确。",
+      "第 2 周：加入空间分层提议分布及全局均匀成分，对齐每轮核计算预算，做去掉概率修正、固定批量与方差调批量的消融。",
+      "第 3 周，CPU 或单张 24 GB GPU：在公开室内片段和合成变换上扩到每帧 1 万至 10 万点，与精确分块核相关、FilterReg、最近邻 ICP 使用同一初始姿态；分别报同目标误差和端到端配准误差，所有建索引与采样开销都计时。",
+      "收尾：分层改变重叠率、单侧点密度及离群点比例，报告旋转和平移误差、失败率、总时间和峰值内存；若只在宽核或高重叠下有效，就把适用区间写进结论。"
+    ],
+    "prior_art": [
+      {
+        "title": "A Correlation-Based Approach to Robust Point Set Registration",
+        "url": "https://www.cs.cmu.edu/~ytsin/KCReg/KCReg.pdf",
+        "note": "Tsin 与 Kanade 在 ECCV 2004 已用核相关做配准；固定的全点对目标来自这条路线，目标本身没有新颖性。"
+      },
+      {
+        "title": "FilterReg: Robust and Efficient Probabilistic Point-Set Registration using Gaussian Filter and Twist Parameterization",
+        "url": "https://arxiv.org/abs/1811.10136",
+        "note": "已把概率配准的 E 步化成高斯滤波加速，属于必须对比的确定性快算法；本提案要证明抽样的方差预算能换来额外实际收益。"
+      },
+      {
+        "title": "Point Set Registration via Particle Filtering and Stochastic Dynamics",
+        "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC3660977/",
+        "note": "随机动力学与粒子滤波用于点集配准已有先例，因此不能把“随机化配准”当贡献；本提案关注固定核梯度的抽样误差与耗时折中。"
+      }
+    ],
+    "reality_check": "核相关会把高密度区域当成更重的质量；低重叠时估计得再无偏，也可能更快地对齐到错误结构，先证明目标合适，再谈抽样加速。"
+  },
+  "papers": [
+    {
+      "title": "3DGameAgentBench: Evaluating Coding Agents under Changing Game Requirements",
+      "url": "https://arxiv.org/abs/2612.41291",
+      "hf_url": "https://huggingface.co/papers/2612.41291",
+      "upvotes": 240,
+      "domain": "ai",
+      "title_zh": "3DGameAgentBench：需求反复改，旧功能还在吗？",
+      "authors": "Yuanhang Xiao、Weijia Zhang、Qiyi Wang 等",
+      "one_liner": "最后一轮过关，不等于整场交付过关。",
+      "summary_zh": "这个基准跟踪 65 个浏览器 3D 游戏、529 条用户请求，按每一轮仍然有效的需求决定该测什么。1525 个构建中，53 个通过了末轮全部测试，其中 25 个仍违反至少一项有效旧需求；补上旧需求测试后，前两名也交换了位置。它把“用户主动改规则”和“Agent 把旧功能弄坏”分开了，适合认真读评测协议。",
+      "tags": [
+        "Agent",
+        "多轮需求",
+        "软件评测"
+      ],
+      "affiliation": "3dgameagentbench"
+    },
+    {
+      "title": "RSIBench: Can AI Agents Improve Their Own Harnesses?",
+      "url": "https://arxiv.org/abs/2612.41450",
+      "hf_url": "https://huggingface.co/papers/2612.41450",
+      "upvotes": 193,
+      "domain": "ai",
+      "title_zh": "RSIBench：Agent 改自己的运行框架，收益能带到新任务吗？",
+      "authors": "Yuxuan Zhang、Haoxiang Cao、Weicheng Gu 等",
+      "one_liner": "框架越改越顺，先看留出题有没有一起涨。",
+      "summary_zh": "模型权重固定，让 Agent 根据执行轨迹修改自己的 Pi 运行框架，再用留出任务检查收益。实验覆盖 7 个模型和四类共 100 项任务，Claude Opus 5 的总体留出增益为 8.33 个百分点，GPT-5.5 只有 0.55 个百分点，后者在科学方向还出现训练涨、留出跌的情况。改提示、工具和流程确实可能有用，跨任务收益却需要独立验收。",
+      "tags": [
+        "Agent",
+        "自我改进",
+        "泛化评测"
+      ],
+      "affiliation": "Natural and Artificial Intelligence Lab"
+    },
+    {
+      "title": "One Native MLLM to Unify Streaming Spatial Reasoning and Reconstruction",
+      "url": "https://arxiv.org/abs/2612.41456",
+      "hf_url": "https://huggingface.co/papers/2612.41456",
+      "upvotes": 85,
+      "domain": "ai",
+      "title_zh": "Uspace：边看视频边推理，也从同一模型恢复三维",
+      "authors": "Yiran Guan、Cheng Wang、Yuhan Liu 等",
+      "one_liner": "空间问答和几何重建开始共用一份内部状态。",
+      "summary_zh": "Uspace 从多模态大模型的隐藏状态直接预测每帧深度与相机位姿，同时回答流式视频里的空间问题；StreamLink 则在视觉编码阶段补上跨帧联系。4B 版本在 VSI-Bench 得到 74.2 分，作者报告单卡每帧约 33 毫秒。几何监督也改善了空间推理，但延迟要结合卡型、输入分辨率和历史长度一起读。",
+      "tags": [
+        "多模态",
+        "流式视频",
+        "三维重建"
+      ],
+      "affiliation": "H-EmbodVis"
+    },
+    {
+      "title": "WAM Beats VLA on Most Tasks in a Controlled Comparison",
+      "url": "https://arxiv.org/abs/2612.41454v1",
+      "domain": "embodied",
+      "title_zh": "控制动作专家与示教数据后，视频骨干在哪些任务上更强？",
+      "authors": "Ying Wu、Boxuan Dong、Heshuai Li 等",
+      "one_liner": "先把比较条件摆齐，胜负才有解释。",
+      "summary_zh": "作者给视觉语言骨干和视频生成骨干配上同结构、同规模的动作专家，用相同机器人示教和训练安排比较两条路线。视频骨干方案在 114 个仿真任务里赢下 62 个、打平 20 个，常规推理直接出动作，未来视频预测只用于训练。去掉视频监督后，它在六组设置中都落后，说明监督信号是关键变量；不同骨干的预训练经历仍然无法完全对齐。",
+      "tags": [
+        "世界动作模型",
+        "VLA",
+        "对照实验"
+      ]
+    },
+    {
+      "title": "The 2KB Token: Attending Directly to a Shared Cross-Layer KV Cache",
+      "url": "https://arxiv.org/abs/2612.40502",
+      "hf_url": "https://huggingface.co/papers/2612.40502",
+      "upvotes": 15,
+      "domain": "ai",
+      "title_zh": "2KB Token：跨层共享 KV 编码，压缩后直接做注意力",
+      "authors": "Lucian Bicsi",
+      "one_liner": "压缩完直接算，才省得下带宽。",
+      "summary_zh": "它把一个 token 各层注意力的键和值缓存合成约 2 KB 的 int4 编码，再用融合 Triton 内核直接读取，各层都不用先还原一份高精度缓存。冻结主模型，只训练轻量编解码器，在两款 4B/8B 模型上保留了八项 LongBench 汇总分的 98.8%–99.3%。24 GB L4 上的峰值吞吐提高 2.0–5.25 倍，依赖具体批量和上下文设置。缓存压缩仍然有损，文中的部分精确计算技巧不能被读成整个方案无损。",
+      "tags": [
+        "KV缓存",
+        "推理加速",
+        "Triton"
+      ]
+    },
+    {
+      "title": "A 28nm Tactile-to-Control Processor Enabling 4.6-ms, 1.4-mJ/Loop Agile Reaction for Scalable Dexterous-Hand Sensing",
+      "url": "https://arxiv.org/abs/2612.40755v1",
+      "domain": "chip",
+      "title_zh": "28nm 触觉到控制芯片：把监测、稀疏处理与力控制串起来",
+      "authors": "Shuyuan Zhang、Zizhu Chen、Tengxun Ye 等",
+      "one_liner": "触觉响应的账，要从传感一直算到控制输出。",
+      "summary_zh": "这颗处理器同时支持视觉式触觉和触点阵列，把接触监测、稀疏数据流与二次规划力控制放进同一条链路。原型在 0.9 V、520 MHz 下完成一次触觉到控制反应需 4.6 毫秒、1.4 毫焦，可重构数据流把片上缓冲需求降了 3.3 倍。文中的 1 kHz 是接触监测频率，读性能时要和完整反应链路的延迟分开。",
+      "tags": [
+        "触觉芯片",
+        "灵巧手",
+        "边缘控制"
+      ]
+    },
+    {
+      "title": "Basil 1B: Building a Reasoning Diffusion Language Model with Resource-Efficient Training",
+      "url": "https://arxiv.org/abs/2612.37545",
+      "hf_url": "https://huggingface.co/papers/2612.37545",
+      "upvotes": 12,
+      "domain": "ai",
+      "title_zh": "Basil 1B：一份小型推理扩散语言模型的完整训练账本",
+      "authors": "Andrea Miele、Riccardo Tripodi、Robin Faro 等",
+      "one_liner": "小模型的价值，也在于把每一阶段花费写清楚。",
+      "summary_zh": "Basil 是十亿参数的分块扩散语言模型，每块 32 个 token，结合中间层循环、自条件去噪和后训练，覆盖数学、代码与科学推理。作者给出了数据配比和分阶段成本，并报告专用解码器在一张 H200 上达到约 900 token/s 的最佳精度配置。预训练与微调仍用了约 1500 H200 卡时，独立研究者更适合从它的推理策略和小规模后训练配方切入。",
+      "tags": [
+        "扩散语言模型",
+        "小模型",
+        "训练配方"
+      ],
+      "affiliation": "Rhine-AI"
+    },
+    {
+      "title": "Energy-Decrease Training for Learned Conjugate Directions",
+      "url": "https://arxiv.org/abs/2612.41720v1",
+      "domain": "ai4s",
+      "title_zh": "学习共轭方向时，用真实能量下降纠正残差目标的偏好",
+      "authors": "Reza Akbarian Bafghi、Rahul Sharma、John L. Davenport 等",
+      "one_liner": "残差变小，解的误差未必同样变小。",
+      "summary_zh": "这项工作调整学习型线性求解器的训练损失：对称正定系统里，直接追求一次修正带来的能量下降，避免残差目标忽略小特征值方向的大误差。相同网络和训练安排下，八次算子乘法后的解误差缩小了 6.6–9.8 倍；分别调优两种损失后，其中一类问题的优势收窄到 3.3–5.4 倍。推理求解器保持原样，改动集中在训练目标，但粗空间如何挑选仍靠经验，耗时实验也尚未证明普遍超过经典求解器。",
+      "tags": [
+        "科学计算",
+        "学习型求解器",
+        "无标签训练"
+      ]
+    }
+  ],
+  "repos": [
+    {
+      "name": "NVIDIA/warp",
+      "url": "https://github.com/NVIDIA/warp",
+      "language": "Python",
+      "stars": 8730,
+      "stars_today": "680",
+      "domain": "ai4s",
+      "one_liner": "用 Python 写计算核，把物理小实验跑上 GPU。",
+      "summary_zh": "Warp 会把 Python 函数即时编译为 CPU 或 GPU 计算核，提供几何查询、物理计算和自动微分等积木。适合做粒子仿真、可微优化或几何算子原型；它提供的是搭建仿真的底层能力，具体物理模型和梯度验证还要自己负责。"
+    },
+    {
+      "name": "google/or-tools",
+      "url": "https://github.com/google/or-tools",
+      "language": "C++",
+      "stars": 16583,
+      "stars_today": "605",
+      "domain": "ai",
+      "one_liner": "规则说得清的排程，先交给求解器。",
+      "summary_zh": "OR-Tools 集成约束规划、线性与整数优化、车辆路径和图算法，有 C++ 核心及 Python 等接口。做排班、资源分配或任务调度时，它能把“不能违反什么、希望优化什么”明确写成模型；规模、求解时间和最优性间的取舍仍由问题本身决定。"
+    },
+    {
+      "name": "opendatalab/MinerU",
+      "url": "https://github.com/opendatalab/MinerU",
+      "language": "Python",
+      "stars": 88399,
+      "stars_today": "1,071",
+      "domain": "ai",
+      "one_liner": "文档进 RAG 之前，先把版面和结构拆明白。",
+      "summary_zh": "MinerU 将 PDF、图片和 Office 文档解析成 Markdown、JSON 等可供模型使用的结构化内容，能省掉不少前处理工作。做文档检索或论文资料库值得先试自己的复杂表格、公式与扫描页；抽取成功与后续答案有证据，是两道不同的检查。"
+    },
+    {
+      "name": "Thysrael/Horizon",
+      "url": "https://github.com/Thysrael/Horizon",
+      "language": "Python",
+      "stars": 22741,
+      "stars_today": "1,853",
+      "domain": "ai",
+      "one_liner": "新闻雷达的关键，是把筛选口径写成配置。",
+      "summary_zh": "Horizon 把多源采集、打分、去重和日报输出接起来，还能给技术新闻、工程文章和科研内容配置不同处理规则。做个人知识雷达或团队简报可以参考它的资料流；摘要是否可靠，仍取决于原文覆盖和自己设定的筛选标准。"
+    },
+    {
+      "name": "lusor-ai/lusor",
+      "url": "https://github.com/lusor-ai/lusor",
+      "language": "TypeScript",
+      "stars": 2653,
+      "stars_today": "920",
+      "domain": "ai",
+      "one_liner": "移动端 Agent 的第一步，是稳定地读屏和点按。",
+      "summary_zh": "Lusor 提供手机控制的 CLI、SDK 和服务连接，可让 Agent 操作 iPhone 与 Android，既有本地设备路线也有托管设备路线。做移动应用评测、回归测试或手机操作研究可以关注；本地运行器和云端服务的设备前提、费用及成绩要分别核对。"
+    },
+    {
+      "name": "Panniantong/Agent-Reach",
+      "url": "https://github.com/Panniantong/Agent-Reach",
+      "language": "Python",
+      "stars": 128733,
+      "stars_today": "2,232",
+      "domain": "ai",
+      "one_liner": "把各个平台的读取差异藏进统一入口。",
+      "summary_zh": "Agent-Reach 将社区帖子、视频字幕和仓库讨论等读取能力接入 Agent，适合搭建跨平台资料收集流程。开源本地版与托管云端版是两种使用路径，登录态、渠道覆盖与费用并不相同；把渠道是否可用和结果来源记录下来，会比只保留摘要更有用。"
+    },
+    {
+      "name": "0x0funky/agent-sprite-forge",
+      "url": "https://github.com/0x0funky/agent-sprite-forge",
+      "language": "Python",
+      "stars": 10926,
+      "stars_today": "1,492",
+      "domain": "ai",
+      "one_liner": "把一张角色图接到可检查的游戏资产流程。",
+      "summary_zh": "这套 Agent 技能围绕角色、动作和地图组织生成流程，再做背景、尺寸、调色板和帧时序检查，可导出精灵图与引擎所需资产。适合做 2D 原型的人先看它怎样约束资产一致性；手脸和复杂动作仍需要人工挑错。"
+    }
+  ],
+  "news": [
+    {
+      "domain": "chip",
+      "title_zh": "Chiplet GPU 的服务优化开始细看裸片、链路和队列布局",
+      "url": "https://arxiv.org/abs/2612.39729",
+      "source": "arXiv / SemiEngineering",
+      "summary_zh": "28 日的媒体摘录对应北京时间 24 日提交的研究：作者在八卡 MI300X 上发现，跨裸片同步、共享 I/O 与物理链路差异会让计算和通信互相干扰，并据此改造 vLLM 的数据传输与任务放置。评估覆盖 30B–671B 四款模型，结论首先适用于这套硬件与服务配置；选择基线时还要区分预填充与解码分离本身的收益。"
+    },
+    {
+      "domain": "chip",
+      "title_zh": "VG-HBM 让内存传输在 128 B 到 4 KB 之间切换",
+      "url": "https://arxiv.org/abs/2612.36913",
+      "source": "arXiv / SemiEngineering",
+      "summary_zh": "这项 12 月 22 日提交、28 日被媒体摘录的架构研究，针对模型权重大块连续读取、稀疏 KV 缓存小块读取的差异，动态选择整行或列范围访问。论文评估在所测两类模型上，相对 HBM4 基线的端到端解码性能提高 8.7%–14.1%；这是研究设计的评估结果，距离商业内存产品发布还有不同层面的验证。"
+    },
+    {
+      "domain": "chip",
+      "title_zh": "ALDTwin 用配方相关基线区分正常工艺变化与设备异常",
+      "url": "https://arxiv.org/abs/2612.29634",
+      "source": "arXiv / SemiEngineering",
+      "summary_zh": "28 日报道的 ALDTwin 预印本已于北京时间 12 月 18 日提交，处理的是原子层沉积——逐层生长薄膜——设备在多配方、少故障标签下的监测。系统用 44 项指标对比配方相关基线，大模型协调数据处理，确定性检查与物理仿真负责核验；异常或不完整运行跳过结果仿真并保留追踪。验证来自共享实验室设备，量产线推广还需单独检验。"
+    },
+    {
+      "domain": "chip",
+      "title_zh": "StimForge 把芯片验证的仿真预算集中到覆盖停滞处",
+      "url": "https://arxiv.org/abs/2612.40530v1",
+      "source": "arXiv / SemiEngineering",
+      "summary_zh": "这项 24 日提交、28 日被摘录的工作让强化学习读取硬件测试的覆盖报告，在进度停滞处扩出多条尝试，并按整棵分支树分配奖励。每个训练设计最多使用 66 次仿真；所测最强 4B 模型的单次成功率从 69.2% 升到 76.4%。它把改进放在训练端，推理成本保持基座模型的水平。"
+    },
+    {
+      "domain": "energy",
+      "title_zh": "美国前十个月煤电继续下降，用电增量由其他电源补上",
+      "url": "https://arstechnica.com/science/2026/12/trumps-attempts-to-prop-up-coal-arent-working/",
+      "source": "Ars Technica / EIA",
+      "summary_zh": "28 日报道依据 EIA 12 月 22 日发布、截至 10 月的数据：美国同期用电需求约增 3%，煤电发电量却同比降逾 6%，占总发电量约 15%。太阳能、天然气和风电补上主要增量；这里是前十个月的统计，全年结果仍需等后续数据。"
+    },
+    {
+      "domain": "bio",
+      "title_zh": "霓虹脂鲤皮肤细胞里的天然结构，被用来构造微型激光腔",
+      "url": "https://pubs.aip.org/aip/app/article/11/12/126114/3410744/Laser-arrays-from-neon-tetra-iridophores-with",
+      "source": "APL Photonics / Ars Technica",
+      "summary_zh": "28 日报道对应的实验使用经过固定、浸染荧光染料的鱼皮细胞，再以外部脉冲光提供能量，观察到定向激光发射。细胞内鸟嘌呤片层参与形成分布式光反馈结构，发射特征随观察角度和泵浦条件改变。样品处理和外部供能都是实验的组成部分。"
+    },
+    {
+      "domain": "ai4s",
+      "title_zh": "Springer Nature 网络安全事件影响论文访问与投稿服务",
+      "url": "https://arstechnica.com/science/2026/12/big-scientific-publisher-down-for-five-days-due-to-cybersecurity-incident/",
+      "source": "Ars Technica",
+      "summary_zh": "截至 12 月 28 日报道，Springer Nature 自 24 日起的服务中断已影响期刊内容访问，也波及投稿和同行评审系统。报道引述公司的说明称，部分系统为安全调查而主动暂停，内部团队正与外部网络安全专家合作；当时尚无明确恢复时间，事件范围也未完整公开。"
+    },
+    {
+      "domain": "ai",
+      "title_zh": "Meta 公开 Stem Fission 音乐分离模型的参考推理实现",
+      "url": "https://github.com/facebookresearch/stem-fission",
+      "source": "Meta GitHub / Hacker News",
+      "summary_zh": "Stem Fission 将输入音频分成人声、鼓、贝斯和其他乐器，并提供独立的人声去混响模型。官方仓库列出约 4.44 亿与 10.34 亿参数的两个主要版本，标注 bf16 推理显存约为 4 GB 和 7 GB。当前公开的是参考实现，作者也说明还有计算核优化空间。"
+    }
+  ],
+  "research_ideas": [
+    {
+      "domain": "ai",
+      "type": "repo",
+      "title": "做一个量化 LoRA 合并后的误差审计器",
+      "based_on": [
+        {
+          "title": "Where Does the Adapter Go? Disentangling Sub-Step Deletion from Group-Scale Collateral Damage in Quantized LoRA Merging via Subspace-Compensated Folding",
+          "url": "https://arxiv.org/abs/2612.41870v1"
+        },
+        {
+          "title": "LoftQ: LoRA-Fine-Tuning-Aware Quantization for Large Language Models",
+          "url": "https://arxiv.org/abs/2310.08659"
+        }
+      ],
+      "why_now": "当期量化合并论文把“小更新被取整吞掉”和“量化组尺度变化牵动原权重”拆开，适合落成可复查的诊断输出。LoftQ 已处理量化与低秩初始化，PEFT 官方文档也说明重新量化会累积误差；工具的价值放在合并后定位问题，别把量化误差本身当发现。",
+      "feasibility": "单人约 2–3 周；从公开的 Qwen3-0.6B 权重和自己训练的 rank-8 小适配器起步，估计单张 12–24 GB GPU 足够，逐层矩阵对照可在 CPU 做。先只支持一种对称分组 INT4 格式，不依赖出发点论文的代码或闭源 API。",
+      "route": [
+        "第 1–2 天，加载 Qwen3-0.6B 的一个线性层，给它加一个可控低秩更新，跑通浮点旁路、固定旧尺度合并、重算尺度合并三个前向对照；检查零适配器时工具仍能识别重新量化误差。",
+        "逐组输出更新相对量化步长的分布、取整前后更新保留率、量化尺度变化及层输出误差；增加“只换尺度、不加适配器”的反事实对照。",
+        "用公开小文本样本训练一个短流程 LoRA，固定评测文本与激活，按层比较误差归因；不把各项误差范数简单相加当成严格分解，保留交互项。",
+        "封装本地 CLI 和 JSON/HTML 报告，把异常组定位到层与通道；提供完整精度元数据、随机种子和 PEFT 版本，支持别人拿自己的适配器复查。",
+        "用未参与调参的文本检查困惑度、输出分歧率和批量为 1 的延迟，验证矩阵误差能否预测实际退化；不支持的量化格式直接说明。"
+      ],
+      "risk": "分组 INT4 的结论未必迁移到 NF4、GPTQ 或有额外缩放的权重；最大的坑是报告很漂亮，矩阵误差却和任务质量不相关。"
+    },
+    {
+      "domain": "ai",
+      "type": "paper",
+      "title": "点云被稀疏采样后，配准置信度还可信吗？",
+      "based_on": [
+        {
+          "title": "R²: Geometric Regressors Are Effective Point Cloud Registration Learners",
+          "url": "https://arxiv.org/abs/2612.37025v1"
+        },
+        {
+          "title": "Deep Global Registration",
+          "url": "https://arxiv.org/abs/2004.11540"
+        }
+      ],
+      "why_now": "当期 R² 已公开代码、预训练检查点和评测入口，适合固定网络做推理层面的研究。Deep Global Registration 早已学习对应置信度；这里把问题缩到整次配准的接受或拒绝，专门检查单侧变稀、重叠变化时是否仍可信。",
+      "feasibility": "单人约 3 周；用 R² 官方检查点跑 3DMatch/3DLoMatch，单张 16–24 GB GPU 的推理预算为估计，实际显存先以小批量实测。只训练逻辑回归或小 MLP 校准器，主网络不重训，标记来自公开位姿真值。",
+      "route": [
+        "第 1–2 天，按官方仓库下载检查点，在 3DMatch 的少量公开测试对上跑通推理；导出刚体位姿、互为近邻的数量、最近邻距离间隔和原空间残差。",
+        "在官方训练场景中为校准器另分训练和验证场景，独立施加单侧 2 倍、4 倍、8 倍稀疏化；用预先固定的旋转和平移误差阈值生成整次配准的成功标签。",
+        "比较只用残差的阈值、对应点比例阈值、逻辑回归和小 MLP；特征加入对应点空间分布及距离一致性，区分“残差小”和“确实对齐”。",
+        "只在验证场景定阈值，封存后到官方测试场景及 3DLoMatch 测：报告校准误差、拒绝曲线，以及目标错误接受率为 5% 时实际留下多少正确配准。",
+        "再换均匀随机采样与空间成片丢点，检查阈值跨退化方式的表现；提供一个能叠加到原评测脚本的置信度评估入口。"
+      ],
+      "risk": "同一传感器内的随机稀疏化容易，真实跨设备的遮挡、反射与噪声却会同时变化；验证集上的 5% 阈值不构成分布变化后的错误率保证。"
+    }
+  ]
+}
