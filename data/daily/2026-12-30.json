@@ -1,0 +1,454 @@
+{
+  "date": "2026-12-30",
+  "editor_note": "今天最想点开的是 LEND：长上下文的账，能不能让已经读过一遍的大模型替草稿模型付掉一部分？语音模型和机器人控制也在拆开慢推理与快执行，但异步建议过期之后还该不该采纳，比并行本身更难。另一个共同点是，基准开始追问模型到底保住了什么：文件摘要漏掉证据，电解质筛选里复杂模型未必胜过近邻。资讯中的几篇芯片论文都有早于报道的提交日期，文中已分开标明；架构评估也保留实验平台和比较对象。",
+  "story": {
+    "title": "她没有拆开那个纸袋",
+    "field": "档案学 / 档案整理",
+    "paragraphs": [
+      "阿禾给县里的老剧团做一面展墙，只剩五天。捐来的资料里，有一张印着省城剧院名字的旧票样，还有同年的租厅押金收据，她准备把这一年写成剧团第一次外埠公演。桌上是一摞牛皮纸袋，每袋写着一出戏和一个编号，里面混放票样、账单、排练通知。她觉得这样太难查，打算把票归票、钱归钱，分好类再扫描。剪刀刚碰到袋口，老师傅叫她先拍下每袋里原来的摆法。",
+      "她先拿那场省城演出试做。票样下面压着一张更晚的便笺，写着“车未落实，停演”；袋底还有退回租厅押金的凭单。三样东西连起来，才看出那张漂亮的票只印过样，没有卖出去。阿禾又翻了几袋，发现剧团会计一直按一场演出的筹备、变更和结算把纸收在一起，连取消的场次也留着。她把展板上的年份说明擦掉了。如果刚才把票样送进票箱、退款单送进账箱，下一位整理者恐怕还会把那次远行写进年表。",
+      "第二天又送来一箱散纸，最上面恰好也是票样和退款单。阿禾这次没有顺手把它们认作同一场戏。捐赠人说，纸袋早年受潮破了，这箱是上周搬家时随手装的。她只把能凭旧编号和日期接回去的纸归到一起，其余在目录里注明来历未明。展墙最后留下的是“一场没能成行的演出”，旁边仍能按票样、账单分别检索到那些纸；那只保存完整的旧袋，则连同会计写的编号一起进了展柜。"
+    ],
+    "principle": "尊重原有顺序原则",
+    "explanation": "档案整理中的尊重原有顺序原则，要求先辨认并尽量保留文件形成者在工作中建立的组织和次序，因为文件之间的关系本身也承载证据。剧团会计按演出事项归袋，让票样、停演便笺与退款凭单解释了彼此；按纸张种类拆散，容易丢掉这层工作背景。它不要求把收到时的任何摆放都当成真相：搬家后随手装成的一箱，不能证明两张相邻的纸有关。原有次序不存在或已无法恢复时，可以据证据重建或另行整理，但要记录依据和不确定处；另做主题索引，也能方便查找而不拆散原来的联系。故事中的人物与剧团均为虚构。",
+    "source": {
+      "title": "美国档案工作者协会《Dictionary of Archives Terminology》：original order",
+      "url": "https://dictionary.archivists.org/entry/original-order.html"
+    }
+  },
+  "math_note": {
+    "name": "博尔苏克–乌拉姆定理",
+    "name_en": "Borsuk–Ulam theorem",
+    "field": "代数拓扑 / 连续映射与维数",
+    "one_liner": "把整个球面连续地压成两项读数，总有一对相反的点撞在一起。",
+    "statement": "设 $n\\ge 1$，$S^n=\\{x\\in\\mathbb R^{n+1}:\\|x\\|=1\\}$ 是单位球面，$-x$ 是穿过球心的对面一点。只要读数规则 $f:S^n\\to\\mathbb R^n$ 连续，就一定有某个 $x$ 满足 $f(x)=f(-x)$。例如用两个连续实数给整个二维球面编码，至少一对对跖点会得到同样的编码；允许任意非线性变形也躲不开。条件是整个球面和连续映射，有限样本或不连续编码不在这项保证之内。",
+    "origin": "乌拉姆提出的一个问题是：连续地把球面上的点送到低一维的环境，能否把所有相对的点都分开？卡罗尔·博尔苏克在 1933 年发表于《Fundamenta Mathematicae》的《Drei Sätze über die n-dimensionale euklidische Sphäre》中给出了证明。这里的难处不是找一个投影例子，而是说明换成任何连续规则也不能绕过球面的拓扑限制。",
+    "derivation": [
+      {
+        "math": "d(x)=f(x)-f(-x)\\ne 0,\\qquad x\\in S^2",
+        "note": "下面解释二维球面到平面的证明。先反过来假设所有对跖点的读数都不同，把两边读数相减，得到一个处处非零的平面向量。"
+      },
+      {
+        "math": "g(x)=\\frac{d(x)}{\\|d(x)\\|}\\in S^1,\\qquad g(-x)=-g(x)",
+        "note": "只保留差向量的方向，长度归一化到单位圆。因为分母不为零，方向仍连续；交换两端，箭头恰好反向。"
+      },
+      {
+        "math": "h(\\theta)=g(\\cos\\theta,\\sin\\theta,0),\\qquad h(\\theta+\\pi)=-h(\\theta)",
+        "note": "沿球面赤道走一圈，看方向箭头怎样转。走半圈时箭头必须反向；若连续记录它展开后的角度，半圈增加的是奇数个半周，另一半也一样，所以完整一圈的绕数是奇数。绕数就是箭头净转过多少整圈。"
+      },
+      {
+        "math": "\\operatorname{wind}(h)=2k+1\\quad(k\\in\\mathbb Z),\\qquad \\operatorname{wind}(h)=0",
+        "note": "但赤道可以沿北半球连续缩到北极。g 若在整个半球都有定义，方向图案也会跟着缩成一个不动的箭头。缩的过程始终留在单位圆上，绕数不能跳变，最后只能是零。这与上一条的奇数绕数矛盾。"
+      },
+      {
+        "math": "\\exists x\\in S^2:\\ d(x)=0\\quad\\Longleftrightarrow\\quad f(x)=f(-x)",
+        "note": "矛盾来自“差向量处处非零”的假设，因此必有一对读数相同。一般维数的证明把绕数换成映射度，并使用保持对跖关系的球面自映射具有奇数度这一拓扑结论；上面的绕圈论证只证明了 n=2。"
+      }
+    ],
+    "applications": [
+      {
+        "area": "连续压缩的最坏误差",
+        "detail": "若把半径 R 的完整球面连续编码到 n 个实数，一对相距 2R 的输入会共享编码；无论解码器怎样选同一个重建点，其中至少一个输入的欧氏重建误差不小于 R。"
+      },
+      {
+        "area": "球面状态的传感编码",
+        "detail": "若状态确实覆盖整个二维球面，只用两个连续标量测量就无法区分全部对跖状态；缩小工作区域或增加观测维数，才可能避开这一特定障碍。"
+      },
+      {
+        "area": "多种材料同时均分",
+        "detail": "三维空间中三份质量有限、具有体积密度的材料，总有一个平面把每份质量各分一半；把平面两侧的质量差组织成连续映射，就能用该定理证明存在性。"
+      }
+    ],
+    "takeaway": "局部读数很灵敏，不代表全局能一一辨认。这里的损失来自整个连续状态空间的拓扑，而定理只保证撞点存在，并不提供快速找点的算法。",
+    "viz": {
+      "type": "custom",
+      "html": "<div style=\"font:14px system-ui,sans-serif;color:#273044\"><label style=\"display:block;margin:8px 0\">编码方向 α <input data-key=\"alpha\" aria-label=\"编码方向\" type=\"range\" min=\"-80\" max=\"80\" step=\"1\" value=\"25\" style=\"width:54%\"> <output data-out=\"alpha\"></output></label><label style=\"display:block;margin:8px 0\">非线性弯曲 b <input data-key=\"bend\" aria-label=\"非线性弯曲\" type=\"range\" min=\"-0.8\" max=\"0.8\" step=\"0.05\" value=\"0.45\" style=\"width:48%\"> <output data-out=\"bend\"></output></label><label style=\"display:block;margin:8px 0\">检测点角度 θ <input data-key=\"theta\" aria-label=\"检测点角度\" type=\"range\" min=\"-180\" max=\"180\" step=\"1\" value=\"15\" style=\"width:48%\"> <output data-out=\"theta\"></output></label><button type=\"button\" data-collision style=\"padding:5px 12px\">把检测点移到一对撞点</button><canvas width=\"720\" height=\"330\" style=\"display:block;width:100%;height:auto;margin-top:10px\" aria-label=\"左侧球面上的对跖点与右侧二维读数\"></canvas><p data-readout aria-live=\"polite\" style=\"margin:6px 0\"></p><p style=\"font-size:12px;line-height:1.6;margin:6px 0\">先将球面坐标绕 y 轴旋转 α，得到 (u,v,w)，再读出 f=(u+bw², v+buw)。蓝、橙点互为对跖点；绿点标出可精确算出的一对撞点。</p></div>",
+      "script": "(()=>{\n  const canvas=el.querySelector('canvas'), ctx=canvas.getContext('2d');\n  const keys=['alpha','bend','theta'];\n  const inputs=Object.fromEntries(keys.map(k=>[k,el.querySelector('[data-key=\"'+k+'\"]')]));\n  const readout=el.querySelector('[data-readout]');\n  const rad=Math.PI/180;\n  function draw(){\n    const alpha=Number(inputs.alpha.value)*rad;\n    const bend=Number(inputs.bend.value);\n    const theta=Number(inputs.theta.value)*rad;\n    keys.forEach(k=>{el.querySelector('[data-out=\"'+k+'\"]').textContent=k==='bend'?Number(inputs[k].value).toFixed(2):inputs[k].value+'°';});\n    const ca=Math.cos(alpha),sa=Math.sin(alpha);\n    const encode=p=>{const u=ca*p[0]+sa*p[2],v=p[1],w=-sa*p[0]+ca*p[2];return [u+bend*w*w,v+bend*u*w];};\n    const left=p=>[175+104*(0.85*p[0]-0.53*p[2]),178-104*(0.25*p[0]+0.88*p[1]+0.4*p[2])];\n    const right=p=>[535+76*p[0],178-76*p[1]];\n    function line(points,project,color,width=1){ctx.beginPath();points.forEach((p,i)=>{const q=project(p);if(i===0)ctx.moveTo(q[0],q[1]);else ctx.lineTo(q[0],q[1]);});ctx.strokeStyle=color;ctx.lineWidth=width;ctx.stroke();}\n    function dot(point,project,color,r=5,ring=false){const q=project(point);ctx.beginPath();ctx.arc(q[0],q[1],r,0,2*Math.PI);ctx.strokeStyle=color;ctx.fillStyle=color;ctx.lineWidth=2;if(ring)ctx.stroke();else ctx.fill();}\n    ctx.clearRect(0,0,720,330);ctx.fillStyle='#fff';ctx.fillRect(0,0,720,330);\n    ctx.fillStyle='#28354b';ctx.font='15px system-ui';ctx.textAlign='center';\n    ctx.fillText('完整的二维球面（线框投影）',175,24);ctx.fillText('两个连续实数读数',535,24);\n    ctx.strokeStyle='#d8dfe8';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(354,45);ctx.lineTo(354,300);ctx.stroke();\n    line([[-2,0],[2,0]],right,'#d5dce5');line([[0,-1.5],[0,1.5]],right,'#d5dce5');\n    const curves=[];\n    for(let j=-3;j<=3;j++){\n      const latitude=j*Math.PI/8,pts=[];\n      for(let i=0;i<=100;i++){const t=i*2*Math.PI/100;pts.push([Math.cos(latitude)*Math.cos(t),Math.cos(latitude)*Math.sin(t),Math.sin(latitude)]);}\n      curves.push(pts);\n    }\n    for(let j=0;j<8;j++){\n      const longitude=j*Math.PI/4,pts=[];\n      for(let i=0;i<=100;i++){const t=-Math.PI/2+i*Math.PI/100;pts.push([Math.cos(t)*Math.cos(longitude),Math.cos(t)*Math.sin(longitude),Math.sin(t)]);}\n      curves.push(pts);\n    }\n    curves.forEach(p=>{line(p,left,'#c5cedb');line(p.map(encode),right,'#e0e5ed');});\n    const pole=[-sa,0,ca],oppositePole=pole.map(v=>-v);\n    dot(pole,left,'#19816b',7,true);dot(oppositePole,left,'#19816b',7,true);\n    dot(encode(pole),right,'#19816b',9,true);dot(encode(oppositePole),right,'#19816b',12,true);\n    const p=[Math.sin(theta),0,Math.cos(theta)],q=p.map(v=>-v),fp=encode(p),fq=encode(q);\n    line([p,q],left,'#9ba6b8');line([fp,fq],right,'#9ba6b8');\n    dot(p,left,'#2563c6',6);dot(q,left,'#df7a24',6,true);\n    dot(fp,right,'#2563c6',6);dot(fq,right,'#df7a24',8,true);\n    ctx.fillStyle='#526071';ctx.font='12px system-ui';ctx.fillText('蓝／橙：当前检测的一对',175,308);ctx.fillText('绿色同心圆：两个点读数重合',535,308);\n    const dist=Math.hypot(fp[0]-fq[0],fp[1]-fq[1]);\n    readout.textContent='球面中两点的直线距离：2.000；二维读数的距离：'+dist.toFixed(3)+'。已标出的绿色对跖点读数均为 ('+bend.toFixed(2)+', 0.00)。';\n  }\n  keys.forEach(k=>inputs[k].addEventListener('input',draw));\n  el.querySelector('[data-collision]').addEventListener('click',()=>{inputs.theta.value=String(-Number(inputs.alpha.value));draw();});\n  draw();\n})()",
+      "caption": "拖动编码方向和弯曲强度，绿色对跖点在球面上会换位置，在二维读数中却始终重合；再拖检测点角度或点击按钮比较其他点。这是可直接算出撞点的非线性例子，不能代替一般连续映射的证明。"
+    }
+  },
+  "crossover": {
+    "theory": "首次到达过程的重启与更新方程",
+    "theory_en": "First Passage under Restart and Renewal Theory",
+    "field": "非平衡统计物理 / 随机搜索",
+    "era": "2011 年扩散重置模型，2017 年 Pal–Reuveni 的一般重启框架",
+    "trigger": {
+      "title": "Modeling cellular transport as a non-conservative directed search process with stochastic resetting",
+      "url": "https://arxiv.org/abs/2612.45050"
+    },
+    "one_liner": "卡在同一个错误姿态上，继续迭代也可能只是在续费。",
+    "pc_problem": "迭代最近点法 ICP 反复找对应点、更新刚体姿态，初值不佳时会收敛到错误位置；常见补救是给多个初值分别跑满迭代上限。设目标有 $N=5\\times10^4$ 点，每轮抽 $M=4096$ 个源点做查询，32 个初值各跑 100 轮，就有约 1311 万次近邻查询；这些是拟设实验规模，不是实测耗时。带空间索引时，每轮查询通常按约 $O(M\\log N)$ 估计，但低重叠、重复立柱等情形会让许多轮数花在错误吸引域里，索引查询也没有普适的最坏对数保证。",
+    "theory_core": "一次搜索可能很快完成，也可能拖很久；重启能否省时，取决于完成时间的分布和重新准备的成本。令 $T$ 是一次独立尝试首次通过成功判据所需的时间，$\\tau$ 是固定超时，$c$ 是每次尝试都要支付的准备成本，则更新关系给出 $\\mathbb E C_\\tau=(c+\\mathbb E\\min(T,\\tau))/\\Pr(T\\le\\tau)$，分母须大于零；永不成功的尝试可以记为 $T=\\infty$。它要求各轮从相同初值分布重新独立抽样，成功判据和实例在重启间保持不变。当天细胞运输论文提供的是包含回到起点和延迟的搜索视角；这里采用单搜索者的更新模型，并未把它的多粒子稳态通量结论直接用于配准。",
+    "bridge": "搜索者对应“一个初值启动的一次 ICP”，起点分布对应固定的旋转、平移提议分布，首次到达对应首次通过事先冻结的几何验收条件，重置对应丢弃当前轨迹后独立重抽初值。索引构建在所有尝试之间共享，不能重复记进 $c$；生成新初值、重新准备对应关系才进入每轮成本。离线可用真值姿态定义 $T$，部署时只能用留出点的双向残差和覆盖率近似验收，因此要分别报告“判据通过”与“真值配准成功”。拟探索的增量是按重叠程度分层标定超时预算，而不是把随机初值重启本身当作新方法。",
+    "angles": [
+      {
+        "dim": "复杂度",
+        "idea": "保留 ICP 内核与近邻索引，只把“每个初值固定跑 100 轮”的外层循环换成超时重抽。先用长上限的独立轨迹记录首次成功时间，再在较短时间范围内比较几个固定超时，计入每轮准备成本。整个调度阶段共用目标索引，避免把建树成本重复支付。",
+        "gain": "示例中，若某次失败尝试从 100 轮截到 20 轮，它的查询量由 409600 降到 81920，少 80%；新增尝试也要花时间，整体成功率和总耗时收益必须另测。",
+        "cost": "复杂度阶数没有改变，收益来自少做无效轮次；若正确吸引域中的收敛本来就慢，短超时会反复杀掉好轨迹。"
+      },
+      {
+        "dim": "算法优化",
+        "idea": "在开发集估计成功概率、截断运行时均值和重启成本，选择使更新公式最小的固定超时，并按可观测的重叠估计划少量档位。每个档位先冻结提议分布，不让历史最佳姿态改变下一轮抽样。把“围绕当前最好解扰动”的自适应策略留作独立消融，它不再直接满足同分布更新模型。",
+        "gain": "忽略准备成本时，原本给单个初值的 100 轮可改成最多 5 次 20 轮尝试；目标是在相同 0.5、1、2 秒预算下提高成功率，不预填涨幅。",
+        "cost": "最小平均完成时间不等于最大化固定截止时间内的成功率；必须同时画预算–召回曲线，分层估计也不能偷看测试集真值。"
+      },
+      {
+        "dim": "存储",
+        "idea": "多初值只保存六维姿态、一个分数和一个随机种子，源点云、目标点云与索引都共享；坐标变换按需计算，不为每个尝试复制完整点集。保留若干最佳候选便于最终复验，但这些候选先不反馈给下一次独立抽样。这是调度器的实现约束，已有库若已共享点云，就没有这项额外节省。",
+        "gain": "按每候选 64 字节的紧凑记录估算，32 个候选约 2 KB；朴素地保存 32 份 5 万点 float32 坐标需约 19.2 MB。公共点云与索引内存仍需另算。",
+        "cost": "舍掉逐轮对应关系后，复验需要重新查询；Python 对象开销会使实际候选记录大于 64 字节，不能把账面数当进程峰值。"
+      }
+    ],
+    "experiment": [
+      "第 1–2 天，用 Open3D 的 CPU ICP 和自带点云示例做已知刚体变换，固定下采样、初值种子和真值成功阈值，跑通固定上限与固定超时两条基线；记录建树、每轮查询和重启准备时间。",
+      "在公开 3DMatch/3DLoMatch 的小子集上，每对点云收集 32 个独立初值的长上限轨迹。所有未成功轨迹都保留为失败，候选超时限制在观测上限内，不从只成功的样本估计时间分布。",
+      "按场景划分开发集和测试集，在开发集选择超时与少量重叠档位；对比单次长跑、均匀多初值、几何增长超时，以及公式选出的固定超时，共享相同总时间和初值提议分布。",
+      "在重复结构和低重叠场景上，冻结一个只读留出点的残差–覆盖率验收器，报告其误接受率、真值配准召回、p95 耗时和候选内存。增加每轮准备成本做压力测试，并按点云对而非按初值做 bootstrap；纯 CPU 或单卡，约 2–3 周。"
+    ],
+    "prior_art": [
+      {
+        "title": "First Passage Under Restart",
+        "url": "https://arxiv.org/abs/1607.06048",
+        "note": "Pal 与 Reuveni 给出独立重启的平均首次到达时间公式；这里的每轮准备成本需明确加回，公式本身不保证固定时间预算的最优成功率。"
+      },
+      {
+        "title": "Face and Medial-Axis 3D Pose Recognition (FAMrec)",
+        "url": "https://mhagenow01.github.io/FBFransac/",
+        "note": "作者项目已在 ICP 中用 Haar 随机旋转重启避开局部极小值；因此可研究的是超时标定与成功判据，不能宣称首次把随机重启用于三维配准。"
+      },
+      {
+        "title": "Go-ICP: A Globally Optimal Solution to 3D ICP Point-Set Registration",
+        "url": "https://arxiv.org/abs/1605.03344",
+        "note": "把局部 ICP 嵌入分支定界，在指定 ICP 目标下追求可证明的全局最优；本方案只做预算内的经验调度，不继承它的最优性保证。"
+      }
+    ],
+    "reality_check": "如果错误的对称姿态也能通过验收，重启公式只会帮你更快宣布错误；先测误接受率，再谈加速。"
+  },
+  "papers": [
+    {
+      "domain": "ai",
+      "title": "LLaDA3.0-Live: Listening, Speaking, and Delegating in Real-Time Full Duplex",
+      "title_zh": "LLaDA3.0-Live：边听边说，后台任务也能随时改口",
+      "url": "https://arxiv.org/abs/2612.44721",
+      "authors": "Haoxing Chen、Kun Chen、Xueyi Chen 等",
+      "one_liner": "能否好好接话，要看打断以后多久真正停下来。",
+      "summary_zh": "这套开源中英语音模型把流式听觉、7.9B 总参数的混合专家骨干和语音输出连在同一条时间线上，生成时也能继续听人说话。报告在 Full-Duplex-Bench v1.5 上给出的平均打断停止延迟为 600 毫秒、打断结束后回复延迟为 990 毫秒；后台任务与对话分别推进。每 token 激活 1.3B 参数有利于计算，但部署仍要容纳全部权重，不能按激活量估显存。",
+      "tags": [
+        "全双工语音",
+        "开源模型",
+        "异步执行"
+      ],
+      "hf_url": "https://huggingface.co/papers/2612.44721",
+      "upvotes": 63,
+      "affiliation": "inclusionAI"
+    },
+    {
+      "domain": "ai",
+      "title": "LEND: Ultra-Long-Context Speculative Decoding Needs Only One Reader",
+      "title_zh": "LEND：超长上下文的草稿模型，借用目标模型的远程阅读能力",
+      "url": "https://arxiv.org/abs/2612.45079",
+      "authors": "Xiaolin Lin、Jingcun Wang、Kai-Chiang Wu 等",
+      "one_liner": "草稿不用重读整本书，借一组已经读过的注意力头。",
+      "summary_zh": "推测解码让小模型先拟几个 token，再由大模型批量核验；LEND 让草稿只处理近处文本，远处内容通过一组冻结注意力头读取目标模型的 KV 缓存。论文用最多 4K token 的训练推广到 1M 上下文，在 Qwen3.5-4B 上报告 SGLang 解码速度达到目标模型单跑的 3.1–3.4 倍。固定大小的是草稿侧缓存，目标模型的长上下文缓存还在，这不是把百万 token 的内存账一起消掉。",
+      "tags": [
+        "推测解码",
+        "长上下文",
+        "KV缓存"
+      ],
+      "hf_url": "https://huggingface.co/papers/2612.45079",
+      "upvotes": 6
+    },
+    {
+      "domain": "ai",
+      "title": "FileMem: Remembering Personal Files at the Right Level of Detail",
+      "title_zh": "FileMem：文件记忆该存多细，由问题需要的证据决定",
+      "url": "https://arxiv.org/abs/2612.42665",
+      "authors": "Hoang-Nhat Nguyen、Nguyen Bao Anh、Chen Change Loy",
+      "one_liner": "摘要能帮你找到文件，未必足够替文件作证。",
+      "summary_zh": "FileMem 把文档、图像和影音观察存成多个细节层级，回答每个主张前检查现有观察够不够；不够就按预算回看原文件的相关区域，再把新观察留下。用 Qwen3.8-27B 在 HippoCamp 的事实保持任务上，报告答案准确率 61.4%，相对其记忆基线，无依据主张比例从 11.7% 降到 4.9%。检索与回答能力要分开看，File F1 翻倍不能直接解释成答案准确率翻倍。",
+      "tags": [
+        "多模态记忆",
+        "证据核验",
+        "个人文件"
+      ],
+      "hf_url": "https://huggingface.co/papers/2612.42665",
+      "upvotes": 18,
+      "affiliation": "MMLab@NTU"
+    },
+    {
+      "domain": "ai",
+      "title": "C2A-Kernel-Bench: Benchmarking Continuous Kernel Evolution for CUDA-to-Ascend Migration",
+      "title_zh": "C2A-Kernel-Bench：从 CUDA 迁到昇腾，跑通后还剩多少优化空间",
+      "url": "https://arxiv.org/abs/2612.44332",
+      "authors": "Xianpan Zhou、Yin Zhang、Tao Wu",
+      "one_liner": "通过测试只是起点，迁移成绩还得看目标芯片上的速度。",
+      "summary_zh": "这个基准给出 115 个从 CUDA 或 Triton 迁到昇腾 910B3 的真实内核任务，按固定墙钟时间观察编码智能体如何使用硬件反馈。前四名通常只用 10%–23% 的预算便拿到首个正确实现，之后在最终通过的任务上又获得 2.41–4.05 倍几何平均加速。通过率接近仍会有很大性能差距，而且这些数字是相对首个通过版本，不能当成相对原始 CUDA 的跨硬件加速比。",
+      "tags": [
+        "内核迁移",
+        "昇腾",
+        "智能体评测"
+      ],
+      "hf_url": "https://huggingface.co/papers/2612.44332",
+      "upvotes": 14
+    },
+    {
+      "domain": "ai",
+      "title": "TerraWeld: Persistent 3D Worlds from Imperfect Generated Views",
+      "title_zh": "TerraWeld：先对齐几何骨架，再把生成视图焊进同一个世界",
+      "url": "https://arxiv.org/abs/2612.42213",
+      "authors": "Yuning Gong、Chenjie Cao、Tengfei Wang 等",
+      "one_liner": "视图各自好看还不够，转过身不能多出一堵墙。",
+      "summary_zh": "TerraWeld 从少量生成全景图重建可反复游览的三维高斯场景，先做局部深度对齐，再逐个地点修补纹理。它在同一地点复用修复后的目标图，连续更新高斯参数，减少不断刷新目标带来的漂移与重复生成开销。50 个场景上的视觉与跟踪指标优于所比较基线，但这是生成场景的一致性评估，不能据此声称恢复了真实世界的准确几何。",
+      "tags": [
+        "3DGS",
+        "世界生成",
+        "跨视角一致性"
+      ],
+      "hf_url": "https://huggingface.co/papers/2612.42213",
+      "upvotes": 27,
+      "affiliation": "Tencent"
+    },
+    {
+      "domain": "embodied",
+      "title": "S²Ctrl: Speculative Steering for Non-Blocking VLA Control",
+      "title_zh": "S²Ctrl：机器人先继续动，慢推理给的建议再择机接入",
+      "url": "https://arxiv.org/abs/2612.45130v1",
+      "authors": "Chujie Wang、Yuhao Pan、Sibo He 等",
+      "one_liner": "建议再聪明，送到手上时也可能已经过期。",
+      "summary_zh": "它让视觉语言模型在后台向前推理，视觉语言动作模型持续控制机器人，再用一个小模块判断外部建议是否还适合当前状态。两个基础模型冻结，只训练 171 万参数；在 LIBERO 与 LIBERO-Pro 的一万组配对回合中，四类泛化扰动的平均成功率提升 3.31 个百分点。论文消融里的有害干预减少 90.4% 是特定评测下的结果，不能替代真实接触安全验证。",
+      "tags": [
+        "VLA",
+        "异步控制",
+        "仿真评测"
+      ]
+    },
+    {
+      "domain": "embodied",
+      "title": "ABot-Sim 0: From Sim-Ready 3D Assets to Real-World Robotic Manipulation",
+      "title_zh": "ABot-Sim 0：把可交互资产、示范生成和操作评测接成一条链",
+      "url": "https://arxiv.org/abs/2612.45318v1",
+      "authors": "Yumin Liu、Zeyu Shen、Zhiming Sun 等",
+      "one_liner": "仿真资产能看、能拆、能交互，才有机会帮到操作策略。",
+      "summary_zh": "平台用部件化对象与室内场景支持环境重组、遥操作和程序化示范，发布 3520 个三维对象模型及 34 个可编辑室内环境。作者在两个机器人平台、三类主要操作任务上验证，针对性微调只用仿真示范时，货架补货和取货两项实机成功率超过 90%。结果覆盖的是指定任务与平台，资产数量本身还不能证明任意场景都能直接迁移。",
+      "tags": [
+        "操作仿真",
+        "三维资产",
+        "Sim-to-Real"
+      ]
+    },
+    {
+      "domain": "bio",
+      "title": "CryoEmu: From Raw Cryo-EM Particles to All-Atom Biomolecular Ensembles via Pair-Representation Mixtures",
+      "title_zh": "CryoEmu：从冷冻电镜粒子图直接拟合多种分子构象",
+      "url": "https://arxiv.org/abs/2612.44996v1",
+      "authors": "James M. Krieger、Adam Foster、Sarah Lewis 等",
+      "one_liner": "把少数常见姿态拼得很清楚，仍可能漏掉机器怎么动。",
+      "summary_zh": "冷冻电镜把大量分子副本拍成二维粒子图，传统流程往往先按状态重建密度图，再做原子建模。CryoEmu 借助预训练生物分子扩散模型，用混合表示直接拟合多种构象，并把未知粒子朝向纳入估计；在 UvrA 与 MsbA 上恢复了不同活化或开合状态。它对 MsbA 给出的新中间态仍是候选线索，需要独立结构证据确认。",
+      "tags": [
+        "冷冻电镜",
+        "构象集合",
+        "生物分子扩散"
+      ]
+    },
+    {
+      "domain": "quantum",
+      "title": "Classical shadows from untrusted devices",
+      "title_zh": "测量设备不可信时，经典阴影还能证明量子纠缠吗",
+      "url": "https://arxiv.org/abs/2612.45182v1",
+      "authors": "Sudip Chakrabarty",
+      "one_liner": "一份漂亮的量子测量摘要，也得先回答仪器可信吗。",
+      "summary_zh": "经典阴影是随机测量留下的紧凑记录，可用来估计量子态的多项性质；这篇论文追问，仪器不可信时这些记录还能证明什么。作者展示了特定 GHZ 多体纠缠测试可以被经典设备伪装，并提出把各份量子态传送到经过自检的测量站，获得设备无关的纠缠判据及鲁棒性界。关键代价是改动实验协议，而不是在已有数据上加一道软件审计。",
+      "tags": [
+        "经典阴影",
+        "纠缠认证",
+        "设备无关"
+      ]
+    },
+    {
+      "domain": "energy",
+      "title": "Calibrated uncertainty for the discovery of superionic solid electrolytes: a regime-routed cascade on a multimodal pretrained model",
+      "title_zh": "固态电解质筛选：复杂模型的价值，可能在区间而非排名",
+      "url": "https://arxiv.org/abs/2612.44665v1",
+      "authors": "Igor Gabriel Ito Iwakiri、Rafael Bessa Loureiro、Nuno M. Delgado 等",
+      "one_liner": "候选排得好不好，先拿五个近邻来比一比。",
+      "summary_zh": "研究用 1103 条锂电解质电导率测量训练分层模型，筛选超离子导体，也就是离子走得特别快的固体材料。已知材料家族内，五个最近组成的均值就能给出接近的候选排名；复杂模型主要让领先候选的电导率区间收窄，在至少 96% 覆盖率下，从基线约 3.5 个数量级降到 2.5 个数量级。对全新化学家族的模拟发现效率约为随机筛选的 1.3 倍，结构输入的增益目前也还不稳，不能把复杂度直接当发现能力。",
+      "tags": [
+        "固态电解质",
+        "不确定性校准",
+        "材料筛选"
+      ]
+    }
+  ],
+  "repos": [
+    {
+      "domain": "ai",
+      "name": "infiniflow/ragflow",
+      "url": "https://github.com/infiniflow/ragflow",
+      "language": "Go",
+      "stars": 96655,
+      "stars_today": "280",
+      "one_liner": "复杂文档进检索系统，先把切块与引用查清楚。",
+      "summary_zh": "RAGFlow 把文档解析、可配置切块、多轮检索与引用追踪放进一套系统，也能把资料编译成图谱、时间线等结构。适合手里有扫描 PDF、表格和多种格式，想观察内容如何进入知识库的人；模型、索引与服务依赖不少，先拿一小批难文档测证据召回。"
+    },
+    {
+      "domain": "ai",
+      "name": "NousResearch/hermes-agent",
+      "url": "https://github.com/NousResearch/hermes-agent",
+      "language": "Python",
+      "stars": 277500,
+      "stars_today": "390",
+      "one_liner": "跨会话积累经验，先看记忆怎样写入和再次调用。",
+      "summary_zh": "Hermes Agent 把工具执行、会话检索、持久记忆和可复用技能接成个人智能体，支持终端及多种消息入口。研究长任务时，可以拿它观察一次任务如何留下经验、下一次又读到什么；“会成长”是项目定位，效果仍得用固定任务与轨迹记录检验。"
+    },
+    {
+      "domain": "ai",
+      "name": "shinyobjectz/raea",
+      "url": "https://github.com/shinyobjectz/raea",
+      "language": "TypeScript",
+      "stars": 7754,
+      "stars_today": "295",
+      "one_liner": "用代码搭场景，本机 GPU 负责把画面跑出来。",
+      "summary_zh": "raea 用 React 与 TypeScript 描述视频、动态图形、三维场景和游戏，底层由 Rust、Bevy 与本机 GPU 渲染。适合想把智能体写出的代码变成可反复编辑的视觉原型的人；作者明确说明当前仍属实验版本，尤其 Linux 和 Windows 要预留排错时间。"
+    },
+    {
+      "domain": "ai",
+      "name": "Thysrael/Horizon",
+      "url": "https://github.com/Thysrael/Horizon",
+      "language": "Python",
+      "stars": 23747,
+      "stars_today": "1,197",
+      "one_liner": "给信息源打分之前，先把自己的阅读标准写出来。",
+      "summary_zh": "Horizon 把 RSS、Hacker News、GitHub 等来源汇到同一条流程，按自定义评分标准筛选、去重，再生成每日简报。配置里能分别规定不同主题的门槛和写法，适合研究者做窄领域雷达；摘要质量仍取决于能取到的正文和所接模型，不能只看最终卡片好不好读。"
+    },
+    {
+      "domain": "ai",
+      "name": "Panniantong/Agent-Reach",
+      "url": "https://github.com/Panniantong/Agent-Reach",
+      "language": "Python",
+      "stars": 130221,
+      "stars_today": "1,676",
+      "one_liner": "跨站读取有了统一入口，登录和平台限制仍要逐项算。",
+      "summary_zh": "Agent-Reach 给智能体统一的搜索与读取接口，覆盖网页、代码社区以及部分视频和中文平台，能取正文、讨论或字幕。开源本地版和云端版的覆盖、账号要求与计费不同，部分转写还依赖外部服务；选它时先对照自己真正要用的渠道。"
+    },
+    {
+      "domain": "ai",
+      "name": "pbakaus/impeccable",
+      "url": "https://github.com/pbakaus/impeccable",
+      "language": "Rust",
+      "stars": 132992,
+      "stars_today": "561",
+      "one_liner": "把“这个界面哪里别扭”拆成能反复执行的审查动作。",
+      "summary_zh": "Impeccable 是一套面向编码智能体的界面设计技能与命令，覆盖版式、字体、颜色、动效及体验审查。适合已有页面、想逐块校正视觉与交互的人；它提供的是审查词汇和工作流程，不能替你决定产品需求，也不能保证每次生成都合理。"
+    }
+  ],
+  "news": [
+    {
+      "domain": "ai",
+      "title_zh": "PlayStation 隐私条款列入 AI 训练用途，实际用数范围仍不清楚",
+      "url": "https://www.playstation.com/en-us/legal/privacy-policy/",
+      "source": "Sony 隐私政策 / The Verge",
+      "summary_zh": "12 月底的报道把 PlayStation 数据用途更新推到了台前；当前官方隐私政策明确写入，可用个人信息开发和训练 AI 及机器学习模型。条款的用途授权没有列出哪些数据已经用于哪些模型，不能据此断言所有玩家记录都已进入训练。政策变更、通知时间与实际处理行为，需要分别核对。"
+    },
+    {
+      "domain": "chip",
+      "title_zh": "Chiplet GPU 的推理瓶颈，可能藏在芯粒之间的通信路径里",
+      "url": "https://arxiv.org/abs/2612.39729",
+      "source": "arXiv / SemiEngineering",
+      "summary_zh": "SemiEngineering 在 12 月 28 日介绍了这篇 12 月 23 日提交的论文：研究在八卡 MI300X 上定位跨芯粒同步、共享 I/O 争用等问题，并按物理拓扑改造 vLLM 的提示处理与解码分离服务。测试覆盖 30B–671B 模型，说明同一逻辑 GPU 内部的位置也会影响延迟；文中的最大倍数包含与合并部署的差异，不能全归因于某一项芯粒优化。"
+    },
+    {
+      "domain": "chip",
+      "title_zh": "VG-HBM 让内存传输颗粒度随访问模式改变",
+      "url": "https://arxiv.org/abs/2612.36913",
+      "source": "arXiv / SemiEngineering",
+      "summary_zh": "12 月 28 日的报道介绍了已获 HPCA 2027 接收、12 月 22 日提交的 VG-HBM 架构：连续读权重时大块搬运，稀疏读 KV 缓存时缩小范围，传输量可在 128 B 至 4 KB 间变化。论文评估在所测模型与稀疏注意力设置下，相对 HBM4 基线系统的解码性能提高 8.7%–14.1%；这是架构研究结果，还不是已出货内存产品的实测规格。"
+    },
+    {
+      "domain": "chip",
+      "title_zh": "Duet 把计算密集与访存密集算子安排到同一阵列上重叠执行",
+      "url": "https://arxiv.org/abs/2612.35933",
+      "source": "arXiv / SemiEngineering",
+      "summary_zh": "Duet 在 12 月 21 日提交、12 月 28 日被媒体介绍，论文标注已获 HPCA 2027 接收。它把可分割的脉动阵列与块内流水线一起设计，让共享权重的全连接层和读取各请求 KV 缓存的注意力交错执行，利用两者不同的资源需求。相对 SAGAR 的四模型平均加速为 1.73 倍；生产请求轨迹上的延迟评估，也不等于生产芯片已经部署。"
+    },
+    {
+      "domain": "chip",
+      "title_zh": "ALDTwin 用配方基线区分正常工艺变化与设备漂移",
+      "url": "https://arxiv.org/abs/2612.29634",
+      "source": "arXiv / SemiEngineering",
+      "summary_zh": "12 月 28 日的报道介绍了 12 月 17 日已提交的 ALDTwin，它面向原子层沉积，也就是逐层长出极薄膜的半导体工艺。系统用配方对应的基线检查 44 项指标，再连接异常检测、物理模拟与趋势预测；大模型负责组织流程，关键数据资格检查由确定规则执行。目前验证来自共享实验室设备，尚不能把结果外推为晶圆厂量产线已实现自主监控。"
+    },
+    {
+      "domain": "space",
+      "title_zh": "月面通信要更多频段，月背射电观测也要保住安静",
+      "url": "https://www.itu.int/dms_pub/itu-r/md/00/ca/cir/R00-CA-CIR-0270%21%21PDF-E.pdf",
+      "source": "ITU / IEEE Spectrum",
+      "summary_zh": "IEEE Spectrum 在 12 月 29 日梳理了月球频谱分配之争，背景是将于 2027 年 10 月 18 日至 11 月 12 日在上海举行的 WRC-27。ITU 议程 1.15 正研究月面、月轨之间通信所需的新增或修改频率分配，同时要求考虑月球屏蔽区的射电天文保护。这仍是筹备中的协调议题，不能把候选频段写成已批准给某家月球运营商的资源。"
+    },
+    {
+      "domain": "energy",
+      "title_zh": "GM-SEUS v3 将太阳能项目、板排和逆变器信息关联起来",
+      "url": "https://github.com/stidjaco/GMSEUS",
+      "source": "GM-SEUS 官方仓库 / Hacker News",
+      "summary_zh": "本期 HN 收录的美国地面光伏数据更新，官方仓库对应 2026 年的 GM-SEUS v3：项目与阵列拆成两个层级，以项目编号关联，并新增 11223 个逆变器位置及储能属性。更新还补入组件数量估算，地理数据和属性表可以分别读取；这些字段适合做设施布局与用地研究，不能直接当成实时发电测量。"
+    },
+    {
+      "domain": "ai",
+      "title_zh": "Marlin 开放循环语言模型的 KV 记忆实现与评测套件",
+      "url": "https://github.com/simeronAI/marlin",
+      "source": "Marlin 官方仓库 / Hacker News",
+      "summary_zh": "12 月 29 日进入 HN 讨论的 Marlin，把循环中间状态投回输入嵌入空间，再写入专门的 KV 记忆位置，发布了代码与开放权重。作者在 Apple M4 Max 上报告 Marlin-4B 约 115 token/秒、六项考试平均 66.0%；这些是作者选定量化、硬件和输出预算下的比较。没有新增架构参数不代表没有训练成本，六项平均分也不能概括模型的全部能力。"
+    }
+  ],
+  "research_ideas": [
+    {
+      "domain": "ai",
+      "type": "repo",
+      "title": "给中文向量索引加一组“不能悄悄翻转”的回归测试",
+      "based_on": [
+        {
+          "title": "Small Vectors, Lost Meaning: Why Embedding Compression Reverses Fine-Grained Decisions that Benchmarks Miss",
+          "url": "https://arxiv.org/abs/2612.43014"
+        },
+        {
+          "title": "Sentence Transformers：Embedding Quantization",
+          "url": "https://www.sbert.net/docs/package_reference/util/quantization.html"
+        }
+      ],
+      "why_now": "12 月 26 日的论文展示了检索平均分接近不变、细粒度判断却频繁翻转的现象，但实验主要限于英语。作者已经做了翻转预测和浅层重打分，Sentence Transformers 也已有量化与重打分接口；可补的位置是中文否定、数量与单位换算的成对样本，以及索引升级时可自动运行的回归报告，不再包装一种已有的重打分方法。",
+      "feasibility": "单人约 2 周。先用开放的 BGE-M3 小批量离线编码，预计 1 张 12–24 GB GPU 足够，向量比较与报告在 CPU 跑；10000 条 1024 维 float32 向量约 41 MB，不需要向量数据库集群或大规模标注。",
+      "route": [
+        "第 1–2 天跑通 BGE-M3 与 Sentence Transformers 的 float32、int8、binary 编码和检索；用 30 组手工检查的中文最小对照样本，生成“压缩前正确、压缩后翻转”的首份清单。",
+        "扩到约 200 组模板化样本，分别改变“不含／含”“至少／至多”、小数位和等价单位，另配同主题的粗粒度对照；每组只改一处，人工复核小样本，保留精确词面检索基线。",
+        "同时记录全精度的语义正确率、压缩新增翻转率、top-k 证据变化与向量体积，按全精度分差分桶；全精度已经错的题单独列出，避免把编码器原有错误记成量化损伤。",
+        "用现成接口加入固定 top-20 重打分作为基线，导出 JSON 和 HTML 失败样本报告，并提供 CI 的失败阈值、固定随机种子和模型版本锁定；量化校准样本与最终测试样本分开。"
+      ],
+      "risk": "模板样本可能只测到措辞偏好；若不检查全精度是否理解题意，就会做出一份归因错误、却看起来很漂亮的量化报告。"
+    },
+    {
+      "domain": "ai",
+      "type": "paper",
+      "title": "相机位姿有误差时，训练后的高斯该怎样删得更稳",
+      "based_on": [
+        {
+          "title": "SPARSE: Training-Free Splat Pruning And Merging with Ray and Spatial Error Bounds",
+          "url": "https://arxiv.org/abs/2612.45159"
+        },
+        {
+          "title": "PUP 3D-GS: Principled Uncertainty Pruning for 3D Gaussian Splatting",
+          "url": "https://arxiv.org/abs/2406.10219"
+        }
+      ],
+      "why_now": "12 月 28 日的 SPARSE 已比较限定扇区相机与全相机评分，表明可见视角决定哪些高斯能删；PUP 3D-GS 也已有空间参数敏感度剪枝。这里把问题收窄为标称相机位姿带小误差时的稳健删点，用姿态邻域内的尾部贡献替代仅在标称视角上累加的贡献，不能宣称第一次研究相机选择或不确定性剪枝。",
+      "feasibility": "单人 2–3 周，1 张 24 GB GPU，先以 800 像素宽度逐视角渲染。直接使用原版 3DGS 官方仓库提供的预训练模型、相机和评价图像，不训练新模型；SPARSE 的完整官方实现未核实可获取，最小实验只复现公开公式中的删点评分，不依赖其未确认代码。",
+      "route": [
+        "第 1–2 天用 graphdeco-inria/gaussian-splatting 的公开预训练 truck 场景跑通渲染和 PSNR，记录完整模型及按透明度删点的同预算基线；检查模型、相机和评价图像的划分，避免从测试图像调评分。",
+        "按 SPARSE 的单点贡献思路复现一个只删除、不合并的版本，在 30%、20%、10% 保留率比较随机、透明度和标称相机贡献评分；明确称作删点基线，不冒充完整 SPARSE。",
+        "给每个选定相机生成 16 个已固定种子的小位姿扰动，例如旋转 0.5 度、平移为场景包围盒对角线的 0.5%；用贡献的均值及最高 10% 均值分别排序，和相同渲染次数的普通相机采样对照。",
+        "在原本留出的真实相机上评价平均与最差十分位 PSNR、LPIPS，以及显存和帧时间；没有真实照片的扰动视角只评压缩后相对完整模型的渲染差，不能当几何真值。",
+        "再加两个公开场景和更大的位姿误差，重点看细杆、遮挡边缘与漂浮高斯是否被过度保留；全程固定保留率和评分视图数量，报告额外预处理时间，检验收益是否只来自多看了几张图。"
+      ],
+      "risk": "位姿扰动可能只是把训练视图附近的冗余高斯都保下来；若同等渲染预算下不胜过普通增采样，就没有理由引入尾部评分。"
+    }
+  ]
+}
