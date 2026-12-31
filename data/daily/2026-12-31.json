@@ -1,0 +1,485 @@
+{
+  "date": "2026-12-31",
+  "editor_note": "今年最后一期，我最想先点开的是文本引导蛋白质设计的基线检查：从训练集检索一条序列，竟然就能胜过复杂生成模型，评分到底测到了什么？机器人评估和 Agent 自改进也在追问同一件事，相关性好看、单次涨分，都还不足以支持部署决策。省算力这边，LossSlice 从少更新无监督位置入手，Shunt 则追到操作数的比特翻转，优化开始越来越依赖真实工作负载。三个研究点都从已有代码出发，先做数据体检、推理对照和部署检查，把有限的卡时花在能证伪的假设上。",
+  "story": {
+    "title": "她把卡片折窄了",
+    "field": "认知心理学 / 记忆研究",
+    "paragraphs": [
+      "阿遥参加小剧场的英语即兴工作坊，开场前只有十分钟记一叠词卡，主持人却把游戏规则留到了第二天。她相信，记牢一个词就得把意思想透，于是给一半词各编了一个小故事，连画面都有了。搭档劝她也试试另一种练法：剩下一半只判断它们和提示词是否押韵。她照做了，却觉得这半叠卡片只是从嘴边滑过去，远没有那些故事扎实。",
+      "第二天，主持人念出的竟然都是新词，大家要判断它们是否和昨天见过的某个词押韵。阿遥听见 coat，脑中先冒出外套，想了好一会儿才绕回昨天的 boat 和那场渡海故事；轮到专门比较过尾音的词，她反而答得利落。她低头看卡片，词义和画面一样没忘，可现在要找的那条路，并不经过那些画面。她把写满故事的那一侧折到了背后。",
+      "主持人还留着两种练法各自一半没考过的词，下一轮把这些旧词混进陌生词里，只问哪几个昨天出现过。阿遥这次更容易认出编过故事的词，刚才占优势的尾音练习没能继续占先。她原想向搭档讨一种永远管用的背法，现在先去看下一场的规则：要接韵，就把声音练熟；要辨认词卡，就把词和意思重新连起来。那张卡片被她展开，又沿着另一道折痕折了回去。"
+    ],
+    "principle": "迁移适当加工",
+    "explanation": "迁移适当加工强调，记忆表现取决于学习时做过的加工，能否被提取任务重新用上。Morris、Bransford 与 Franks 在 1977 年比较了语义判断和押韵判断：普通再认更受益于语义加工，押韵再认则更受益于押韵加工。这个虚构故事把两种测试分别放在未考过的词上，让变化集中在提取要求。它不保证练法一匹配就一定记得，也不意味着理解没有价值；材料、原有知识、干扰和线索是否足够独特，都会影响结果。",
+    "source": {
+      "title": "Morris, Bransford & Franks (1977), Levels of processing versus transfer appropriate processing, Journal of Verbal Learning and Verbal Behavior 16: 519–533",
+      "url": "https://doi.org/10.1016/S0022-5371(77)80016-9"
+    }
+  },
+  "math_note": {
+    "name": "维纳–辛钦定理",
+    "name_en": "Wiener–Khinchin theorem",
+    "field": "随机过程 / 信号分析",
+    "one_liner": "噪声怎样记住上一拍，决定了它把功率堆在哪些频率。",
+    "statement": "这里讲离散时间的一个常用版本。设 $X[n]$ 是零均值、有限二阶矩的实值宽平稳过程，也就是均值不随时间变，两次读数的相关性只由间隔决定；记 $R[k]=\\mathbb E[X[n+k]X[n]]$，其中 $k$ 是间隔。若 $\\sum_{k\\in\\mathbb Z}|R[k]|<\\infty$，则功率谱密度 $S(\\omega)=\\sum_{k\\in\\mathbb Z}R[k]e^{-ik\\omega}\\ge0$，$\\omega\\in[-\\pi,\\pi]$ 是每次采样对应的角频率；它也等于越来越长的观测窗所得到的期望周期图的极限。谱的总功率满足 $\\frac{1}{2\\pi}\\int_{-\\pi}^{\\pi}S(\\omega)\\,d\\omega=R[0]$。不满足绝对可和条件时，需用更一般的谱测度表述，纯周期分量就可能形成谱线。",
+    "origin": "长时间存在的信号可能总能量无限，却仍有稳定的平均功率，直接套有限能量信号的频谱公式会遇到麻烦。维纳在 1930 年的《Generalized harmonic analysis》中发展了广义调和分析；辛钦在 1934 年的《Korrelationstheorie der stationären stochastischen Prozesse》中建立平稳随机过程的相关理论。两条路线把“隔多久还相关”和“功率分布在哪些频率”接了起来。下面采用期望周期图的推导，可对照 Oppenheim 与 Verghese 的 MIT 6.011《Power Spectral Density》讲义。",
+    "derivation": [
+      {
+        "math": "A_N(\\omega)=\\sum_{n=0}^{N-1}X[n]e^{-in\\omega}",
+        "note": "先只截取 N 个读数，定义它们在某个频率上的复振幅 A_N。这样每次求和都是有限的，不必直接处理一条无限长的噪声。"
+      },
+      {
+        "math": "P_N(\\omega)=\\frac1N\\mathbb E|A_N(\\omega)|^2=\\frac1N\\sum_{m,n=0}^{N-1}\\mathbb E[X[m]X[n]]e^{-i(m-n)\\omega}",
+        "note": "把振幅的模平方展开，再除以观测长度 N，就得到平均每个采样的期望功率 P_N。平方天然非负，这是最后功率谱不可能为负的来源。"
+      },
+      {
+        "math": "P_N(\\omega)=\\sum_{|k|<N}\\left(1-\\frac{|k|}{N}\\right)R[k]e^{-ik\\omega}",
+        "note": "宽平稳使每一对读数只需按间隔 k 归类。间隔相同的读数对共有 N−|k| 对，因此出现一个三角形权重；靠近窗两端的长间隔配对比较少。"
+      },
+      {
+        "math": "\\lim_{N\\to\\infty}P_N(\\omega)=\\sum_{k\\in\\mathbb Z}R[k]e^{-ik\\omega}=S(\\omega)\\ge0",
+        "note": "把观测窗拉长，每个固定间隔的权重都趋近于 1。自相关绝对可和保证尾部能统一压住，允许交换极限和求和；于是期望周期图变成自相关的傅里叶变换。"
+      },
+      {
+        "math": "\\frac1{2\\pi}\\int_{-\\pi}^{\\pi}S(\\omega)\\,d\\omega=R[0]=\\mathbb E[X[n]^2]",
+        "note": "对整个频率区间积分，所有非零间隔的复指数都抵消，只留下零间隔的自相关。频率怎么分配都可以，总账必须等于读数的均方值。"
+      }
+    ],
+    "applications": [
+      {
+        "area": "惯性传感器与滤波",
+        "detail": "在近似平稳的时间段内，从陀螺仪噪声的自相关估计功率谱，判断低频漂移和高频噪声各占多少，再选择滤波带宽。"
+      },
+      {
+        "area": "扫描序列的误差建模",
+        "detail": "分析固定工况下激光测距残差的相关性，检查逐帧独立噪声的假设是否合适；有明显频谱峰时，应先排查周期振动。"
+      },
+      {
+        "area": "噪声整形",
+        "detail": "对白噪声施加稳定线性滤波器，用输出功率谱等于输入谱乘频率响应模平方的关系，构造指定相关性的仿真噪声。"
+      }
+    ],
+    "takeaway": "不必追住噪声每一刻的相位，也能描述它的二阶结构。但从一条实测轨迹估计期望还需要遍历性等条件，单次 FFT 的尖峰也不会因为记录变长就自动变成可靠结论。演示采用 $R[k]=\\rho^{|k|}$、$|\\rho|<1$ 的平稳过程，且始终把 $R[0]$ 固定为 1。",
+    "viz": {
+      "type": "custom",
+      "caption": "拖动相邻相关系数 ρ：正相关把功率推向低频，负相关把功率推向最高频，ρ=0 时功率谱变平。左图显示前 12 个间隔的自相关，右图由完整无穷级数的闭式计算，纵轴固定为 0–20；总功率始终为 1。这是理论谱，没有用一次随机抽样替代期望。",
+      "html": "<div style=\"padding:12px;max-width:720px;margin:auto\"><label style=\"display:flex;gap:12px;align-items:center;flex-wrap:wrap\">相邻相关系数 ρ <input data-rho type=\"range\" min=\"-0.9\" max=\"0.9\" step=\"0.05\" value=\"0.6\" aria-label=\"相邻相关系数\" style=\"flex:1;min-width:140px\"><output data-value>0.60</output></label><svg data-plot viewBox=\"0 0 680 300\" role=\"img\" aria-label=\"自相关和功率谱随相关系数的变化\" style=\"width:100%;height:auto;display:block\"></svg><p data-readout aria-live=\"polite\" style=\"font-size:14px;margin:0;line-height:1.7\"></p></div>",
+      "script": "(() => {\n  const slider = el.querySelector('[data-rho]');\n  const out = el.querySelector('[data-value]');\n  const plot = el.querySelector('[data-plot]');\n  const status = el.querySelector('[data-readout]');\n  const text = (x,y,s,fill='#475569',anchor='start') => `<text x=\"${x}\" y=\"${y}\" fill=\"${fill}\" text-anchor=\"${anchor}\" font-size=\"13\">${s}</text>`;\n  const line = (x1,y1,x2,y2,color='#cbd5e1',width=1) => `<line x1=\"${x1}\" y1=\"${y1}\" x2=\"${x2}\" y2=\"${y2}\" stroke=\"${color}\" stroke-width=\"${width}\"/>`;\n  function draw() {\n    const rho = Number(slider.value);\n    out.textContent = rho.toFixed(2);\n    const spectrum = w => (1-rho*rho)/(1+rho*rho-2*rho*Math.cos(w));\n    let svg = text(42,30,'自相关 R[k]','#2457a7') + text(385,30,'功率谱 S(ω)','#b45309');\n    for (const v of [-1,0,1]) {\n      const y=145-85*v;\n      svg += line(42,y,310,y) + text(32,y+4,String(v),'#64748b','end');\n    }\n    svg += line(42,60,42,230);\n    for (let k=0;k<=12;k++) {\n      const x=48+21*k, y=145-85*Math.pow(rho,k);\n      svg += line(x,145,x,y,'#2457a7',2) + `<circle cx=\"${x}\" cy=\"${y}\" r=\"3.5\" fill=\"#2457a7\"/>`;\n      if (k%4===0) svg += text(x,253,String(k),'#64748b','middle');\n    }\n    svg += text(307,276,'间隔 k','#64748b','end');\n    for (const v of [0,10,20]) {\n      const y=230-8.5*v;\n      svg += line(385,y,653,y) + text(376,y+4,String(v),'#64748b','end');\n    }\n    svg += line(385,60,385,230);\n    let path='';\n    for (let j=0;j<=512;j++) {\n      const w=-Math.PI+2*Math.PI*j/512;\n      path += (j?'L':'M')+(385+268*j/512).toFixed(2)+','+(230-8.5*spectrum(w)).toFixed(2);\n    }\n    svg += `<path d=\"${path}\" fill=\"none\" stroke=\"#b45309\" stroke-width=\"2.5\"/>`;\n    svg += text(385,253,'−π','#64748b','middle') + text(519,253,'0','#64748b','middle') + text(653,253,'π','#64748b','middle') + text(653,276,'角频率 ω','#64748b','end');\n    plot.innerHTML=svg;\n    let integral=0;\n    for (let j=0;j<=2048;j++) integral+=(j===0||j===2048?0.5:1)*spectrum(-Math.PI+2*Math.PI*j/2048)/2048;\n    const location=rho>0?'低频 0':rho<0?'高频 ±π':'各个频率';\n    status.textContent=`ρ=${rho.toFixed(2)}；功率集中在${location}。S(0)=${spectrum(0).toFixed(2)}，S(π)=${spectrum(Math.PI).toFixed(2)}；谱积分除以 2π≈${integral.toFixed(4)}。`;\n  }\n  slider.addEventListener('input',draw);\n  draw();\n})();"
+    }
+  },
+  "crossover": {
+    "theory": "Lepski 自适应尺度选择",
+    "theory_en": "Lepski's method for adaptive scale selection",
+    "field": "非参数统计 / 多尺度估计",
+    "era": "Lepski 在 1990 年前后提出自适应选择思想；1997 年形成变带宽核估计理论，2010 年代已有可计算的局部 PCA 尺度误差界。",
+    "one_liner": "邻域能长多大，先让不同尺度的法线互相查账。",
+    "pc_problem": "靶子是密度不均的扫描点云法线估计。常用做法在每个点周围找固定数量的近邻，再对局部协方差做 PCA；小邻域容易被测量噪声带偏，大邻域又可能跨过曲面弯折。拟设 $N=10^6$ 点，分别试 $k=16,32,64,128,256$ 五档：直接重复累加需约 $4.96\\times10^8$ 次邻点贡献，若把五张 int32 邻居表都留在内存，光下标就约 1.98 GB。这些是按元素数计算的规模估算，未含空间索引和求特征向量的开销。",
+    "theory_core": "Lepski 的想法是，细尺度的偏差较小但波动较大，粗尺度更稳定却可能抹掉结构，于是选仍与细尺度估计相容的最大尺度。令 $\\hat\\theta_j$ 是第 $j$ 个尺度的估计、$u_j$ 是其随机波动上界的估计，常见选择形式是 $\\hat j=\\max\\{j:d(\\hat\\theta_j,\\hat\\theta_\\ell)\\le c(u_j+u_\\ell),\\ \\forall\\ell<j\\}$，$c$ 是事先标定的容忍系数。比较只拿随机误差作容忍量，超出它的尺度差异就被视为偏差警报。在噪声、光滑性和误差界满足相应假设的非参数模型中，这类规则可获得自适应风险保证；换成点云 PCA 后，这些保证需要重新证明，不能随对象一起搬过来。",
+    "bridge": "把带宽对应到近邻半径，五档近邻数对应五个实际半径；把估计对象换成无方向法线的投影矩阵 $P_j=n_jn_j^\\top$，其中 $n_j$ 为单位法线。距离用 $d(P_j,P_\\ell)=\\|P_j-P_\\ell\\|_2$，即算子范数，它等于两条无方向法线夹角的正弦，不会把 $n$ 和 $-n$ 错判成不一致。$u_j$ 对应局部 PCA 的角度波动，可先在平面噪声模型中用重采样和特征值间隙建立便宜的查表估计，再用独立曲面检查标定是否失效。已有工作早已自适应选邻域；本期待验证的增量，是将“跨尺度相容性、输出不确定度和拒判”做进流式实现，测它在扫描线噪声下是否比固定尺度及现有自适应方法可靠。",
+    "angles": [
+      {
+        "dim": "复杂度",
+        "idea": "每个点只查一次最大 256 近邻，并按距离排序；沿前缀累计坐标一阶和、二阶矩，在五个截点各解一次 3×3 特征问题。用同一组嵌套邻居比较尺度，避免每档重新查树和重扫前面的点。先保留完整五档比较，再考虑提前停止，免得把错误加速混进尺度选择效果。",
+        "gain": "邻点统计由 $O(N\\sum_j k_j)$ 降到 $O(Nk_{\\max})$，示例从 4.96 亿次降到 2.56 亿次，约少 48%；另外每点五次特征分解、最多十次尺度比较。这里没有减少最大邻域查询量，也不预报端到端加速倍数。",
+        "cost": "近邻搜索、排序和五次特征分解可能才是大头；累计二阶矩还要用局部中心坐标或 float64，避免大坐标下发生相消。"
+      },
+      {
+        "dim": "存储",
+        "idea": "按 8192 点分块查询近邻，块内生成各尺度的协方差、投影矩阵和波动估计，选择结束后立即释放邻居下标。全局只留最终法线、尺度档位和一个不确定度，不保存每一点所有候选。空间索引和原始坐标由各块共享。",
+        "gain": "示例的临时近邻下标由全局五表约 1.98 GB，变成 8192×256×4 字节，约 8.4 MB；这只是下标缓冲，协方差、坐标块、索引和库缓存仍需另计。百万点额外保存一个 float32 不确定度和一个 uint8 档位约需 5 MB。",
+        "cost": "已有库若本来就分块，收益会缩小；若框架在幕后复制坐标或一次返回所有邻域，账面节省不会落实为进程峰值。"
+      },
+      {
+        "dim": "算法优化",
+        "idea": "在开发集上标定特征值间隙、邻域点数和噪声水平到角度波动的映射，冻结容忍系数后再测新形状。对近似共线、邻域不足或所有候选都高度不确定的点输出拒判；小尺度几乎没信息时，不能因为它“什么都容得下”就放行大尺度。将拒判作为可调覆盖率，和最佳固定邻域及已有尺度误差界方法在相同保留比例下比较。",
+        "gain": "每点只在五档里做最多十次投影矩阵比较；把“保留 95% 平滑区点时，角度均方根误差较最佳固定档下降 10%”设为开发目标，数值是验收目标，尚无实测支持。",
+        "cost": "重采样出来的波动量不自动具备置信覆盖率；曲率、非均匀采样和扫描线相关性都可能使查表过于乐观，拒判率也可能集中在最重要的细结构上。"
+      }
+    ],
+    "experiment": [
+      "第 1–2 天，纯 CPU：用 NumPy 和 SciPy 的 cKDTree 生成带已知法线的平面、球面与圆柱样本，跑通固定 k 的局部 PCA 和五档嵌套统计，核对前缀实现与逐档重算的结果。",
+      "第 1 周：在独立平面样本上做参数重采样，为五档角度波动建立查表；用另一组球面与圆柱检查覆盖率。按整种形状划分开发与测试集，冻结系数和退化判据，再接入投影矩阵的尺度相容性选择。",
+      "第 2 周：使用 PCPNet 的公开测试数据及另做的带扫描线噪声合成集，对比最佳固定 k、Mitra–Nguyen 的邻域选择思想实现、Kaslovsky–Meyer 的可计算误差界路线。分开报光滑区角误差、边缘邻近区误差和拒判覆盖率；真正的棱线点没有唯一法线，不混入平滑曲面的精度承诺。",
+      "第 3 周：扩大到 10 万与 100 万点，记录查询、统计、特征分解、尺度选择各阶段时间和峰值内存，再把独立点噪声换成相关扫描线偏移。比较相同覆盖率下的误差，并检查跨形状阈值是否失效；全程 CPU 可做，单张 16–24 GB GPU 只作为加速选项。"
+    ],
+    "prior_art": [
+      {
+        "title": "Optimal spatial adaptation to inhomogeneous smoothness: an approach based on kernel estimates with variable bandwidth selectors",
+        "url": "https://doi.org/10.1214/aos/1069362731",
+        "note": "Lepski、Mammen 与 Spokoiny 在 1997 年分析变带宽核估计的自适应性；对象是函数估计，点云投影矩阵及其查表波动量不直接继承这里的风险结论。"
+      },
+      {
+        "title": "Estimating Surface Normals in Noisy Point Cloud Data",
+        "url": "https://www.cs.jhu.edu/~misha/Fall13b/Papers/Mitra03.pdf",
+        "note": "Mitra 与 Nguyen 在 2003 年已联合分析噪声、曲率、密度与邻域大小，并据此自适应选邻域；“逐点选尺度”本身早已有了。"
+      },
+      {
+        "title": "Non-Asymptotic Analysis of Tangent Space Perturbation",
+        "url": "https://arxiv.org/abs/1111.4601",
+        "note": "Kaslovsky 与 Meyer 给出局部 PCA 的非渐近角度界、尺度选择和可实践的代入估计；必须比较其可靠性，工程增量才能落在阈值标定、拒判与流式开销上。"
+      }
+    ],
+    "reality_check": "扫描线噪声会让一串点一起偏，普通逐点重采样却可能报告极小波动；区间标错时，跨尺度一致也能让你自信地选出错误法线。"
+  },
+  "papers": [
+    {
+      "title": "Selection Regret: Validating Automatic Evaluators for Robot Policies",
+      "url": "https://arxiv.org/abs/2612.47170v1",
+      "domain": "embodied",
+      "title_zh": "机器人评分器选错策略，究竟亏多少成功率？",
+      "authors": "Dongda Li、Senem Velipasalar",
+      "one_liner": "排得像，不等于挑得对。",
+      "summary_zh": "这篇把自动评分器的检验落到部署选择：它最终挑了谁，比人工参考下的最佳策略差多少，误差又有多大。作者审计八种开放权重评分器，在 ArmnetBench 上，两种排名相关系数相近的评分器，一个挑中赢家，另一个损失 12.5 个成功率百分点。样本中的策略数仍然有限，但“选择后悔值”比单报相关系数更贴近实际决策。",
+      "tags": [
+        "机器人评估",
+        "策略选择",
+        "不确定性"
+      ]
+    },
+    {
+      "title": "Stronger Baselines for Text-Guided Protein Design",
+      "url": "https://arxiv.org/abs/2612.46659v1",
+      "domain": "bio",
+      "title_zh": "文本引导蛋白质设计，先赢过检索基线再说",
+      "authors": "Yifan Deng、Xiao Luo、Anthony Gitter",
+      "one_liner": "能对上功能描述，还不等于设计出了新功能。",
+      "summary_zh": "作者用最简单的对照检验文本引导蛋白质设计：找到训练集中描述最相近的条目，直接返回对应序列。这个检索基线在 Mol-Instructions 上超过大型生成模型，在 CAMEO 上也有相近表现，局部修改还能提高序列新颖性。问题指向现有计算代理指标的区分能力，功能是否真的成立仍需要更直接的验证。",
+      "tags": [
+        "蛋白质设计",
+        "检索基线",
+        "评测"
+      ]
+    },
+    {
+      "title": "When Agents Can Rewrite Model Weights",
+      "url": "https://arxiv.org/abs/2612.44245",
+      "hf_url": "https://huggingface.co/papers/2612.44245",
+      "upvotes": 86,
+      "domain": "ai",
+      "title_zh": "让 Agent 直接改模型权重，先分清修复和推理提升",
+      "authors": "Yutao Sun、Yue Xu、Mingshuai Chen、Tiancheng Zhao",
+      "one_liner": "少重复一次答案，也可能伪装成数学能力涨分。",
+      "summary_zh": "新版论文在 Qwen3.5 检查点上比较四种 Agent 的 48 次配对权重编辑，发现输出规则控制和训练故障修复的证据，比获得新推理能力的证据更强。作者重查 MATH-500 的已报道改进，发现对截断回答调整重试方式，原模型就已接近编辑后的表现。另一个单独实验中，只改一个输出行便压住重复，同时保留 96.6% 新答对的题；这更像精准维修，结论也应按这个范围读。",
+      "tags": [
+        "权重编辑",
+        "Agent",
+        "评测复核"
+      ]
+    },
+    {
+      "title": "Ruler-SI: Noise-Calibrated Adaptive Validation for Agent Self-Improvement",
+      "url": "https://arxiv.org/abs/2612.43788",
+      "hf_url": "https://huggingface.co/papers/2612.43788",
+      "upvotes": 45,
+      "domain": "ai",
+      "title_zh": "Ruler-SI：把验证预算留给难分胜负的候选",
+      "authors": "Ziming Li、Jiatan Huang、Xiaoguang Guo、Xiao-ming Wu 等",
+      "one_liner": "明显没变好的方案，别给它跑满整套评测。",
+      "summary_zh": "Ruler-SI 根据候选分差和评测噪声决定继续测多少题，先淘汰明显较差的修改，再用学到的门控决定何时停止比较。在四种优化器、四个基准和两个基座模型上，论文报告验证 token 减少 35%，测试集增益与原验证方案相近。它节省的是验证环节，门控和噪声标定能否迁移到你的任务，还要另外检查。",
+      "tags": [
+        "自改进",
+        "自适应验证",
+        "评测成本"
+      ]
+    },
+    {
+      "title": "GWM-Elysium-v1: Towards Agent-Driven World Models for Real-Time Omni Streaming Interaction",
+      "url": "https://arxiv.org/abs/2612.45408",
+      "hf_url": "https://huggingface.co/papers/2612.45408",
+      "upvotes": 159,
+      "domain": "ai",
+      "title_zh": "GWM-Elysium-v1：让规划和流式音视频共用一份场景状态",
+      "authors": "Dianyi Wang、Leheyi De、Shu Yao、Wenhan Wang 等",
+      "one_liner": "连续交互里，接缝比单帧惊艳更难藏。",
+      "summary_zh": "这个交互世界模型把用户意图交给规划器，再通过有状态的多模态参考序列驱动流式音视频渲染，让换指令后仍能接住前面的场景。作者在 238 次多轮会话中，把片段接缝破裂率从 17.5% 降到 0.6%。这个结果支持连续性改进，实时体验还取决于整条规划、生成和服务链路的延迟。",
+      "tags": [
+        "世界模型",
+        "流式生成",
+        "多模态"
+      ],
+      "affiliation": "OpenGWM"
+    },
+    {
+      "title": "LossSlice: Decoupling Context Access from Token Updates in Shared-KV Transformers",
+      "url": "https://arxiv.org/abs/2612.46746",
+      "hf_url": "https://huggingface.co/papers/2612.46746",
+      "upvotes": 16,
+      "domain": "ai",
+      "title_zh": "LossSlice：上下文继续读，无须每层都更新全部位置",
+      "authors": "Zhiyi Hong、Shilin Li、Shoukun Han、Yuyang Ding 等",
+      "one_liner": "工具输出要能被读到，不代表每层都要为它重算状态。",
+      "summary_zh": "Agent 训练语料里，大段工具输出不直接参与损失，LossSlice 就从有监督位置反向追踪真正需要的计算。在上层只通过共享键值缓存读取上下文的结构中，它可保留完整参数梯度；论文在 Gemma-4-E4B 上报告搜索与代码微调分别加速 1.47 倍、1.37 倍。上层还交换局部状态时要补回历史依赖，不能把严格等价的结论推广到任意 Transformer。",
+      "tags": [
+        "训练效率",
+        "共享KV",
+        "稀疏监督"
+      ],
+      "affiliation": "Soochow University"
+    },
+    {
+      "title": "Cast: Locality-Aware Co-location for Efficient Multi-Agent LLM Serving",
+      "url": "https://arxiv.org/abs/2612.46239",
+      "hf_url": "https://huggingface.co/papers/2612.46239",
+      "upvotes": 10,
+      "domain": "ai",
+      "title_zh": "Cast：让共享前缀的 Agent 住到合适的推理实例",
+      "authors": "Seungjae Lim、Sukmin Cho、Sumin Lee、Youngjin Kwon",
+      "one_liner": "同机放谁，决定缓存究竟能活多久。",
+      "summary_zh": "Cast 把多 Agent 的部署分组和键值缓存复用一起建模：哪些前缀容易被挤掉、重算预填充会拖慢谁，都纳入放置成本。对混合专家模型，它还考虑共享专家权重带来的执行成本变化。四种工作流中，相对 Agentix，平均调用延迟最多降低 44%、任务完成时间最多降低 42%；这是特定负载下的上限结果。",
+      "tags": [
+        "推理服务",
+        "KV缓存",
+        "多Agent"
+      ],
+      "affiliation": "KAIST"
+    },
+    {
+      "title": "FlashLVSM: A Constant-Time View-Synthesis Transformer",
+      "url": "https://arxiv.org/abs/2612.46632",
+      "hf_url": "https://huggingface.co/papers/2612.46632",
+      "upvotes": 8,
+      "domain": "ai",
+      "title_zh": "FlashLVSM：源视图增多，检索后的渲染成本保持稳定",
+      "authors": "Younggeun Lee、Byeonghyeon Lee、Seungtae Nam、Seungryong Lee 等",
+      "one_liner": "“常数时间”的边界，在检索完成之后。",
+      "summary_zh": "FlashLVSM 把源视图按空间连贯性分组编码，为目标视角检索相关组，再配合目标相关 token 裁剪和混合精度解码。作者在单张消费级 GPU 上报告 256×256 分辨率达到 188 FPS，输入从 32 个视图增至 256 个时保持该渲染速度。独立于视图数量的是检索后的神经渲染器，场景编码、分组和检索本身仍有成本。",
+      "tags": [
+        "新视角合成",
+        "神经渲染",
+        "推理效率"
+      ]
+    },
+    {
+      "title": "Shunt: Bit-Level Operand-Aware Power Modeling and Column-Shared Co-Design for GPU Tensor Cores",
+      "url": "https://arxiv.org/abs/2612.46610v1",
+      "domain": "chip",
+      "title_zh": "Shunt：GPU 功耗还得看矩阵里具体装了什么数",
+      "authors": "Yunxiang He、Quanyu Chen、Xin Lou",
+      "one_liner": "指令数一样，操作数的比特也会改写功耗账单。",
+      "summary_zh": "Shunt 为张量核，也就是 GPU 执行矩阵乘法的单元，加入操作数比特翻转特征，解释固定功耗上限下为何同样的计算也会跑出不同吞吐。在三代消费级 GPU 上，固定频率的留出功率预测误差约为 10.5–19.4 W，离线舍入实验在紧功耗限制下带来 1.58%–3.66% 收益。文中的 45 nm 电路代理和新增门控属于另一层设计评估，不能当成现售 GPU 已实现的节能幅度。",
+      "tags": [
+        "GPU功耗",
+        "张量核",
+        "软硬件协同"
+      ]
+    },
+    {
+      "title": "Where does learning beat classical solvers on long-range interactions? An equal-accuracy frontier across seven cases",
+      "url": "https://arxiv.org/abs/2612.46479v1",
+      "domain": "ai4s",
+      "title_zh": "学习求解器到底快在哪：先把经典基线补强",
+      "authors": "Denis Gueyffier",
+      "one_liner": "同样的误差预算，才有资格比较快多少。",
+      "summary_zh": "作者在七个二维长程相互作用问题上，用同一 CPU 单核、相同精度比较学习模型和补强后的经典求解器。经典方法能复用核、分解或传输表时，学习模型最多快 2.6 倍，且经常更慢；需要逐次重算的一个非线性绕流案例则约快 700 倍，但标签与训练成本要约 3600 次查询才回本。先看重复查询数量和可复用结构，再谈用网络替代求解器。",
+      "tags": [
+        "科学机器学习",
+        "数值基线",
+        "成本核算"
+      ]
+    }
+  ],
+  "repos": [
+    {
+      "name": "cursor/plugins",
+      "url": "https://github.com/cursor/plugins",
+      "language": "TypeScript",
+      "stars": 32632,
+      "stars_today": "2,574",
+      "domain": "ai",
+      "one_liner": "插件规范和官方实例，适合拿来统一团队接入。",
+      "summary_zh": "Cursor 把插件清单、技能、规则与 MCP 连接的组织方式放进同一个仓库，能直接看一个完整插件怎样打包。适合把团队的工具接入做成可分发配置；跨客户端迁移时仍要核对各自的目录与运行约定。"
+    },
+    {
+      "name": "OpenBMB/VoxCPM",
+      "url": "https://github.com/OpenBMB/VoxCPM",
+      "language": "Python",
+      "stars": 46687,
+      "stars_today": "495",
+      "domain": "ai",
+      "one_liner": "一个约 8 GB 显存就能起步的多语种语音基座。",
+      "summary_zh": "VoxCPM2 在连续音频潜空间生成语音，支持文本描述音色、参考音频克隆和多语种合成。官方列出 2B 参数、30 种语言和约 8 GB 显存需求，也提供微调与服务端路径；部署前先用自己的长句、专有名词和目标语种听测。"
+    },
+    {
+      "name": "infiniflow/ragflow",
+      "url": "https://github.com/infiniflow/ragflow",
+      "language": "Go",
+      "stars": 97201,
+      "stars_today": "635",
+      "domain": "ai",
+      "one_liner": "知识库答案是否可信，先追到切块和证据。",
+      "summary_zh": "RAGFlow 把复杂文档解析、切块、检索与 Agent 工作流接成一个上下文层，并支持多步检索和证据核验。适合做需要追溯原文的知识库原型，实际效果仍取决于导入质量、检索配置及模型选择，不能只看聊天界面是否顺滑。"
+    },
+    {
+      "name": "opendatalab/MinerU",
+      "url": "https://github.com/opendatalab/MinerU",
+      "language": "Python",
+      "stars": 89699,
+      "stars_today": "403",
+      "domain": "ai",
+      "one_liner": "先把文档读顺，后面的检索才有好材料。",
+      "summary_zh": "MinerU 把 PDF、图片和多种办公文档转成 Markdown 或结构化数据，原生文档还能保留比截图 OCR 更完整的结构线索。整理论文库和复杂报告时很实用，但公式、表格和阅读顺序仍应抽样对照原页。"
+    },
+    {
+      "name": "firecrawl/firecrawl",
+      "url": "https://github.com/firecrawl/firecrawl",
+      "language": "TypeScript",
+      "stars": 226376,
+      "stars_today": "515",
+      "domain": "ai",
+      "one_liner": "给 Agent 备网页材料，抓取和清洗可以一并做。",
+      "summary_zh": "Firecrawl 提供网页抓取、整站遍历、批处理与结构化输出，把动态页面整理成模型更容易读取的内容。它也有本地服务路径；搜索、浏览器动作等能力在本地与云端的覆盖不同，选型时要按实际数据流核对。"
+    },
+    {
+      "name": "obra/superpowers",
+      "url": "https://github.com/obra/superpowers",
+      "language": "Shell",
+      "stars": 346114,
+      "stars_today": "541",
+      "domain": "ai",
+      "one_liner": "把需求、计划和验证写成可执行的工作习惯。",
+      "summary_zh": "Superpowers 是一组面向编码 Agent 的技能与开发流程，把需求讨论、分步实施、测试和审查串起来。它适合已有测试基础、希望统一工作方式的项目；小改动也套满整套流程时，额外的交互和执行成本可能比写代码还高。"
+    },
+    {
+      "name": "NousResearch/hermes-agent",
+      "url": "https://github.com/NousResearch/hermes-agent",
+      "language": "Python",
+      "stars": 278210,
+      "stars_today": "776",
+      "domain": "ai",
+      "one_liner": "跨会话记住做法，价值在记忆能否持续保持准确。",
+      "summary_zh": "Hermes Agent 提供持久记忆、用户资料、技能、工具调用和定时任务，把多次会话里的经验整理成可复用条目。适合研究长期个人助手和程序性记忆，但记住过时约定也会影响后续执行，评测应包含更正和遗忘。"
+    }
+  ],
+  "news": [
+    {
+      "domain": "quantum",
+      "title_zh": "美国政府再发联合声明，要求加快后量子密码迁移",
+      "url": "https://www.nist.gov/news-events/news/2026/12/usg-follow-joint-statement-post-quantum-cryptography",
+      "source": "NIST / 美国政府联合声明（HN 收录）",
+      "summary_zh": "NIST 于 12 月 30 日刊载美国政府后续联合声明，在此前公告基础上强调加快后量子密码迁移，并列出需要优先处理的算法类别。对系统维护者，落地工作是盘点现有协议、证书和密钥依赖，再按官方标准与供应商支持制定迁移顺序。"
+    },
+    {
+      "domain": "ai",
+      "title_zh": "Gemini 代码失窃后，报道指 FBI 已介入调查",
+      "url": "https://www.theverge.com/tech/1063534/google-gemini-hydrogen-carbon-ai-code-theft-fbi",
+      "source": "The Verge AI",
+      "summary_zh": "The Verge 于 12 月 30 日转引《金融时报》称，FBI 正调查谷歌测试环境遭入侵、两款 Gemini 模型代码被窃一事。谷歌表示正在与执法部门合作；公开报道尚未厘清被窃范围，代码外泄不能直接等同于完整模型权重外泄。"
+    },
+    {
+      "domain": "ai",
+      "title_zh": "Grok 训练是否使用 Claude 输出，媒体报道与马斯克回应出现分歧",
+      "url": "https://www.nytimes.com/2026/12/30/technology/ai-elon-musk-spacex-anthropic-openai.html",
+      "source": "纽约时报（HN 收录）/ Reuters",
+      "summary_zh": "《纽约时报》12 月 30 日援引现任和前任员工称，SpaceX 工程师使用 Anthropic 模型输出改进 Grok，相关访问在 11 月受到限制。路透随后转述马斯克回应：停用涉及双方对数据归属的争议。训练使用的具体规模、影响和双方责任仍缺少独立核验，读时要保留报道归属。"
+    },
+    {
+      "domain": "ai",
+      "title_zh": "PlayStation 隐私政策允许个人信息用于 AI 训练，通知晚于生效",
+      "url": "https://www.theverge.com/games/1063188/sony-playstation-policy-update-ai-training",
+      "source": "The Verge / PlayStation 隐私政策",
+      "summary_zh": "年末向用户发送的通知引发关注，但这版政策的生效日是 2026 年 9 月 29 日。索尼现行美国版条款明确把开发和训练人工智能、机器学习模型列为个人信息用途之一；条款许可本身不能证明某个模型已经使用了某位玩家的数据。"
+    },
+    {
+      "domain": "ai",
+      "title_zh": "Pixel 的 Camera Coach 将于 2027 年 1 月 31 日移除",
+      "url": "https://www.theverge.com/tech/1063485/google-pixel-ai-removes-camera-coach-feature",
+      "source": "The Verge AI",
+      "summary_zh": "据 The Verge 等媒体转述谷歌发给用户的邮件，Pixel 10 和 Pixel 11 的 Camera Coach 将在 2027 年 1 月 31 日自动移除。这项功能在拍照取景时给出 AI 构图建议，已有照片和视频不受此次移除影响。"
+    },
+    {
+      "domain": "embodied",
+      "title_zh": "何小鹏预计机器人利润三四年内超过汽车业务",
+      "url": "https://techcrunch.com/2026/12/29/xpeng-ceo-says-humanoid-robots-could-become-more-profitable-than-its-cars/",
+      "source": "TechCrunch AI",
+      "summary_zh": "何小鹏在 TechCrunch 采访中给出三到四年的利润预期，这是管理层预测。IRON 的 2027 年 1 月量产也仍是计划时间，尚不能据此认定商业交付已经跑通。"
+    },
+    {
+      "domain": "space",
+      "title_zh": "月球通信频谱将上 WRC-27 议程，频段尚未分定",
+      "url": "https://spectrum.ieee.org/moon-radio-spectrum",
+      "source": "IEEE Spectrum",
+      "summary_zh": "IEEE Spectrum 在 12 月 29 日梳理月面及环月通信频谱讨论；ITU 已确认 WRC-27 将于 2027 年 10 月 18 日至 11 月 12 日在上海举行。议题包括月面、轨道与地面之间的通信需求，以及对月背射电观测的干扰协调；目前进入的是研究和规则协商阶段，不能写成已完成频段分配。"
+    },
+    {
+      "domain": "chip",
+      "title_zh": "GPU 云扩建的瓶颈，正从买卡延伸到融资和供电",
+      "url": "https://www.theverge.com/ai-artificial-intelligence/1063028/nvidia-neocloud-coreweave-financing",
+      "source": "The Verge AI",
+      "summary_zh": "12 月 30 日的报道把焦点放在英伟达支持的专业 GPU 云公司：客户订单能否变成算力，还取决于融资、土地、电力和机房建设。英伟达 12 月 9 日提交的季度文件已披露，部分合作方遇到筹资及基础设施延期；这属于既有风险的年末追踪，并非当天宣布全面撤回支持。"
+    }
+  ],
+  "research_ideas": [
+    {
+      "domain": "embodied",
+      "type": "repo",
+      "title": "给机器人演示导出加一张“事件完整性报告”",
+      "based_on": [
+        {
+          "title": "Idle-Frame Removal Can Erase Gripper Events: A Data-Export Pitfall in Vision-Language-Action Fine-Tuning",
+          "url": "https://arxiv.org/abs/2612.46019"
+        },
+        {
+          "title": "gripper-cut-audit",
+          "url": "https://github.com/Xinleilijonathan/gripper-cut-audit"
+        }
+      ],
+      "why_now": "12 月 29 日的论文把一个具体故障和小脚本公开了：手臂暂停恰好可能是夹爪动作的前奏。作者已有切段边界审计，适合补上格式适配、同一段内的时间跳变检查和可读报告，不必再训练一个大模型来证明工具有用。",
+      "feasibility": "一个人约 1–2 周，CPU 和 8–16 GB 内存即可。仓库提供论文所需的数据列和导出记录，第一版不依赖相机图像、机器人或闭源接口。",
+      "route": [
+        "第 1–2 天，在官方仓库 paper/ 数据列上跑通原审计脚本，复核各类夹爪事件的 A_3，即起始点离切段边界不超过三行或已丢失的比例。明确物理录制时间戳与每段重新归零的 LeRobot timestamp 的区别。",
+        "做一个显式字段映射层，接入 LeRobot parquet 和普通 CSV；分别配置夹爪开合方向、动作起始阈值、原始时间列和演示编号，避免把两种夹爪数值约定混用。",
+        "加入原片段内部时间跳变、事件前后上下文不足与短段删除的检查；用合成时间线植入已知缺口测召回和误报。有完整导出参考时再统计真正的事件丢失率，只有清洗后文件时标为风险线索。",
+        "输出一页事件时间线和机器可读 JSON，对比原始导出、只保护事件后窗口、同时保护前后窗口三种规则；报告保留行数、事件覆盖与异常定位耗时，并把失败样例做成工具示例。"
+      ],
+      "risk": "作者的前后保护窗口还没有训练验证；文件完整性改善只能支持数据审计，不能直接兑换成闭环任务成功率。"
+    },
+    {
+      "domain": "embodied",
+      "type": "paper",
+      "title": "从理想前景过滤走到可部署输入：量出未知区域的保底成本",
+      "based_on": [
+        {
+          "title": "How Much Context Do 3D Object Detectors Need? An Oracle-Based Sensitivity Analysis",
+          "url": "https://arxiv.org/abs/2612.45651"
+        },
+        {
+          "title": "Ada3D: Exploiting the Spatial Redundancy with Adaptive Inference for Efficient 3D Object Detection",
+          "url": "https://arxiv.org/abs/2307.08209"
+        }
+      ],
+      "why_now": "12 月 28 日的上下文分析及 bg_gt_filter 代码给出了使用真值前景的理想参照，恰好能检验它离实际输入筛选还差多远。Ada3D 已经做过学习式自适应过滤，这次只研究上一帧候选框不可靠时，保留多少未知区域才不会漏掉新目标。",
+      "feasibility": "单人 2–3 周，一张 24 GB GPU 做 CenterPoint 推理，不从头训练。先用 nuScenes mini 跑通流程，再在有 lidarseg 标注的公开验证子集上做离线理想参照；筛选方法只读过去帧预测和当前几何。",
+      "route": [
+        "第 1–2 天，按 bg_gt_filter 的公开环境加载 CenterPoint 检查点，在 nuScenes mini 的连续片段上完成原始点云推理，固定预处理、计时边界与缓存方式。",
+        "在另行固定的验证子集，借助真值只计算理想前景过滤的上限；部署分支用自车位姿补偿后的上一帧预测框，按速度和置信度膨胀，并给框外未知区域保留分层体素样本。真值不能进入部署掩码。",
+        "扫描框外保留率 5%、10%、20%、40%，对比同点数的均匀采样、纯密度过滤与过去帧掩码；分开统计新进入视野、远距离行人和低置信度类别的召回，检查旧预测是否制造持续盲区。",
+        "按场景划分调参与测试，绘制 NDS、各类召回、总延迟和峰值显存对保留率的曲线。以输入点数减少一半且 NDS 下降不超过 1 个百分点作为待检验目标，筛选和位姿补偿耗时全部入账。"
+      ],
+      "risk": "固定检测器可能根本不适应被过滤的输入；若补回未知区域才保住召回，所省计算可能全部被预处理吃掉。"
+    },
+    {
+      "domain": "ai",
+      "type": "repo",
+      "title": "给免训练 3DGS 压缩做相机覆盖体检",
+      "based_on": [
+        {
+          "title": "SPARSE: Training-Free Splat Pruning And Merging with Ray and Spatial Error Bounds",
+          "url": "https://arxiv.org/abs/2612.45159"
+        },
+        {
+          "title": "3D Gaussian Splatting 官方参考实现与预训练模型",
+          "url": "https://github.com/graphdeco-inria/gaussian-splatting"
+        }
+      ],
+      "why_now": "SPARSE 在 12 月 28 日给出免训练剪枝与合并，官方代码已可读取标准 PLY；项目页也展示了针对局部相机压缩时，区域外质量会损失。现有基准已报告平均画质和资源，本工具的增量是把视角覆盖缺口、最差视图和预算失败自动做成部署报告。",
+      "feasibility": "单人 1–2 周，一张 16–24 GB GPU，先降低渲染分辨率并逐场景处理。使用原始 3DGS 官方预训练模型及相机，无须重新训练，也无须调用生成式模型。",
+      "route": [
+        "第 1–2 天，从原始 3DGS 仓库的公开预训练包选 Truck 场景，配好其 COLMAP 相机，在 SPARSE 中先渲染完整 PLY，再压到 30% 原语数。先核对坐标系、内参和图像缩放，冻结一次可重放的配置。",
+        "固定互不重叠的压缩相机、开发视图与最终测试视图，比较全角度均匀选相机、集中单侧和同样张数的距离分层选相机；扫 5%、10%、20%、30% 原语预算。",
+        "逐视图记录压缩结果相对完整模型的图像差异、原语可见覆盖和最差 5% 视图质量；有真实测试图像时另外报告对真值的 PSNR、SSIM，防止把对完整模型的忠实误当成场景重建准确。",
+        "做命令行输入和静态报告，列出覆盖空洞、低分视图缩略图、压缩时间、PLY 字节数、渲染延迟和峰值显存；在开发视图选预算，最终测试只评一次，输出“当前相机覆盖下可用”的范围。"
+      ],
+      "risk": "有限相机上的误差检查无法担保任意新视角；压缩相机、模型坐标系或测试划分一混，报告就会给出虚假的安心。"
+    }
+  ]
+}
