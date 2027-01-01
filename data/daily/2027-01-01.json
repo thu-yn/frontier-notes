@@ -1,0 +1,463 @@
+{
+  "date": "2027-01-01",
+  "editor_note": "新年第一期，我更想看清收益到底从哪里来。R-DiT 用重复计算节省参数，另一篇循环语言模型研究则把共享权重与增加计算量拆开比较，这两篇适合连着读。OmniALE 把交付文件和重新渲染列为硬门槛，也提醒我们：演示顺畅与任务完成之间还有一道验收。硬件侧同样要算全账，闪存更新得计入辅助区擦除，量子降噪得计入失败运行和残余偏差，数据中心则得面对电网的峰值负荷。本期资讯里有几条年末回顾与来年计划，事件日期和目标状态都单独交代。",
+  "story": {
+    "title": "她又换了一缸盐水",
+    "field": "物理化学 / 膜平衡",
+    "paragraphs": [
+      "周宁给毕业展做一个透析演示盒：盒内装着带负电的大分子溶液，薄膜放行钾离子和氯离子，却把大分子留住；刚性支架固定盒内体积，外面是一大缸恒温氯化钾溶液，钾和氯各为每升十毫摩尔。她的直觉很朴素：盐能自由来去，泡得足够久，里面也该各是十。离交展还剩一天，她准备再换几缸新盐水，把最后一点差别洗掉。",
+      "读数却一直停在另一个地方：盒内的钾接近二十，氯接近五，外面仍各是十。她换了测量方法，结果没有变。清点配方时，她注意到，大分子每升恰好带着十五毫摩尔的负电荷；二十减五正好补上这十五。再把两种小离子的浓度相乘，里面二十乘五，外面十乘十，又恰好相等。她望着那张表，第一次怀疑，继续等待也许不会让四个读数变成一样。",
+      "她另做一个不含带电大分子的盒子，薄膜、支架、温度和外面的盐水都照旧。这一盒等到读数稳定，里面的钾和氯果然都接近十。旧盒又换了一次新盐水，仍回到二十和五。周宁撤掉了延长浸泡的安排，把两个盒子并排放进展柜：能穿过薄膜的两种离子，要一起照顾那个始终出不去的带电住客。"
+    ],
+    "principle": "吉布斯–唐南平衡",
+    "explanation": "这个虚构的演示对应吉布斯–唐南平衡，唐南在 1911 年研究不能透膜的电解质时建立了相应理论。没有主动泵、持续反应或外加电流时，两种可透膜的一价离子达到电化学平衡；在稀溶液的理想近似下，内外钾浓度与氯浓度的乘积相等，体相电中性又要求盒内钾比氯多出固定负电荷的浓度。两条约束合起来，便得到二十与五，而非各十；膜附近少量电荷分离形成的电势差平衡了扩散倾向。去掉不能透膜的带电大分子，才恢复等浓度。这里假定外液足够大、盒内体积固定，支架承担渗透压差；自由吸水膨胀会改变固定电荷浓度，数字随之改变，较浓溶液还应以离子活度替代浓度。",
+    "source": {
+      "title": "F. G. Donnan · The Theory of Membrane Equilibria · Chemical Reviews 1(1), 73–90 (1924)",
+      "url": "https://knowledge.electrochem.org/estir/hist/hist-68-Donnan-1.pdf"
+    }
+  },
+  "math_note": {
+    "name": "拉克斯–米尔格拉姆定理",
+    "name_en": "Lax–Milgram theorem",
+    "field": "泛函分析 / 弱方程的存在唯一性",
+    "one_liner": "每个方向都留住一份正的响应，任意有界载荷就都有唯一的解。",
+    "statement": "设 $H$ 是实希尔伯特空间，也就是带内积、且柯西序列都能在其中收敛的空间；$a(u,v)$ 对两个输入分别线性。假定存在常数 $M<\\infty$ 和 $\\alpha>0$，使所有 $u,v\\in H$ 都满足有界性 $|a(u,v)|\\le M\\|u\\|\\|v\\|$，以及强制性 $a(v,v)\\ge\\alpha\\|v\\|^2$：任何方向都不能失去这份正的响应。那么对每个有界线性载荷 $\\ell\\in H^*$，都有唯一的 $u\\in H$ 使 $a(u,v)=\\ell(v)$ 对所有测试方向 $v$ 成立，而且 $\\|u\\|\\le\\|\\ell\\|_{H^*}/\\alpha$。这里 $H^*$ 是有界线性泛函组成的空间，$\\|\\ell\\|_{H^*}=\\sup_{\\|v\\|=1}|\\ell(v)|$；定理不要求 $a$ 对称，也不要求弱解具有经典二阶导数。",
+    "origin": "彼得·拉克斯和阿瑟·米尔格拉姆在 1954 年的《Parabolic Equations》中发展了这一结果。当时偏微分方程研究需要先在函数空间里建立解，再讨论它有多光滑。把方程改写成对所有测试函数成立的双线性关系后，有界性和强制性就成了可逐项检查的条件；这种抽象处理后来成为椭圆方程弱解理论与有限元分析的基础工具。",
+    "derivation": [
+      {
+        "math": "a(u,v)=\\langle Au,v\\rangle,\\qquad \\ell(v)=\\langle f,v\\rangle,\\qquad \\|A\\|\\le M",
+        "note": "先用里斯表示定理，把每个有界线性读数表示成与某个向量的内积。这样双线性形式对应一个有界线性算子 A，载荷对应向量 f；原问题变成求解 Au=f。"
+      },
+      {
+        "math": "\\alpha\\|w\\|^2\\le\\langle Aw,w\\rangle\\le\\|Aw\\|\\|w\\|\\quad\\Longrightarrow\\quad\\|Aw\\|\\ge\\alpha\\|w\\|",
+        "note": "强制性加上柯西–施瓦茨不等式，说明 A 不会把非零方向完全压扁。两个解若给出相同响应，它们的差就必须为零，唯一性已经有了。"
+      },
+      {
+        "math": "\\|u_n-u_m\\|\\le\\alpha^{-1}\\|Au_n-Au_m\\|,\\qquad Au_n\\to g\\ \\Longrightarrow\\ g\\in\\operatorname{Ran}A",
+        "note": "还要防止某个载荷只能被无限逼近，却永远到不了。响应序列收敛时，这个下界迫使输入成为柯西序列；空间完备、A 连续，所以极限响应也有原像。这就说明值域是闭的。"
+      },
+      {
+        "math": "w\\perp\\operatorname{Ran}A\\quad\\Longrightarrow\\quad0=\\langle Aw,w\\rangle=a(w,w)\\ge\\alpha\\|w\\|^2\\quad\\Longrightarrow\\quad w=0",
+        "note": "假如还有一个方向与所有可实现响应都垂直，把它自己代回强制性便得到矛盾。值域没有遗漏的正交方向，因而稠密；上一步又证明它闭，所以值域就是整个 H，存在性也成立。"
+      },
+      {
+        "math": "Au=f,\\qquad \\|u\\|\\le\\alpha^{-1}\\|f\\|=\\alpha^{-1}\\|\\ell\\|_{H^*}",
+        "note": "每个载荷现在都能唯一到达。最后的估计还告诉我们：载荷变化一点，解最多被放大到原来的 1/α 倍；α 很小时，这个稳定性保证就会变弱。"
+      }
+    ],
+    "applications": [
+      {
+        "area": "稳态传热",
+        "detail": "在合适的有界区域上，热导率有正下界、边界温度已固定时，可在零边界的一阶 Sobolev 空间中建立泊松型方程的唯一弱解，载荷不必处处光滑。"
+      },
+      {
+        "area": "有限元仿真",
+        "detail": "把试探函数限制到有限维子空间，原来的强制性仍成立，因而离散线性系统也有唯一解；误差有多小还需另做逼近分析。"
+      },
+      {
+        "area": "正则化逆问题",
+        "detail": "对有界观测算子 $B$，在正规方程中加入 $\\lambda\\langle u,v\\rangle$、$\\lambda>0$，使双线性形式 $\\langle Bu,Bv\\rangle+\\lambda\\langle u,v\\rangle$ 强制，从而为原本欠定的拟合选出唯一解。"
+      }
+    ],
+    "takeaway": "先分别检查“响应不会爆掉”和“没有方向被压扁”，再相信这个无限维方程能稳定地解；强制性是充分条件，缺少它时需要别的工具。",
+    "source": {
+      "title": "Jeffrey Schenker · Functional Analysis, Lecture 6；Baisheng Yan · Second-Order Linear Elliptic Equations, Theorem 2.5",
+      "url": "https://apps.math.msu.edu/PageSpace/pb/jeffrey-schenker/Teaching/920Notes.pdf"
+    },
+    "viz": {
+      "type": "custom",
+      "html": "<div style=\"display:grid;gap:10px\"><div style=\"display:flex;flex-wrap:wrap;gap:16px\"><label>强制性 α <input data-a type=\"range\" min=\"0\" max=\"1.5\" step=\"0.05\" value=\"0.6\"><output data-av></output></label><label>旋转分量 ω <input data-w type=\"range\" min=\"0\" max=\"1.5\" step=\"0.05\" value=\"0.8\"><output data-wv></output></label><label>测试方向 θ <input data-t type=\"range\" min=\"0\" max=\"360\" step=\"1\" value=\"35\"><output data-tv></output></label></div><svg data-plot viewBox=\"0 0 680 305\" role=\"img\" aria-label=\"强制性算子的二维示例\" style=\"width:100%;max-width:760px;background:#faf8f2;border-radius:8px\"></svg><p data-readout aria-live=\"polite\" style=\"margin:0;line-height:1.7\"></p></div>",
+      "script": "(()=>{const a=el.querySelector('[data-a]'),w=el.querySelector('[data-w]'),t=el.querySelector('[data-t]'),plot=el.querySelector('[data-plot]'),out=el.querySelector('[data-readout]');function draw(){const A=Number(a.value),W=Number(w.value),T=Number(t.value),ang=T*Math.PI/180,x=Math.cos(ang),y=Math.sin(ang),ax=A*x-W*y,ay=W*x+A*y,den=A*A+W*W,ok=den>1e-12,ux=ok?A/den:0,uy=ok?-W/den:0,un=ok?1/Math.sqrt(den):0,rs=90/Math.max(1,un);el.querySelector('[data-av]').textContent=A.toFixed(2);el.querySelector('[data-wv]').textContent=W.toFixed(2);el.querySelector('[data-tv]').textContent=T+'°';const parts=[];function line(x1,y1,x2,y2,col,width=1){parts.push('<line x1=\"'+x1+'\" y1=\"'+y1+'\" x2=\"'+x2+'\" y2=\"'+y2+'\" stroke=\"'+col+'\" stroke-width=\"'+width+'\"/>');}function text(x,y,s,col='#343d43'){parts.push('<text x=\"'+x+'\" y=\"'+y+'\" fill=\"'+col+'\" font-size=\"13\" font-family=\"sans-serif\">'+s+'</text>');}function arrow(cx,cy,vx,vy,s,col){const ex=cx+vx*s,ey=cy-vy*s;line(cx,cy,ex,ey,col,3);if(Math.hypot(vx,vy)>1e-10){const q=Math.atan2(ey-cy,ex-cx);line(ex,ey,ex-9*Math.cos(q-.45),ey-9*Math.sin(q-.45),col,3);line(ex,ey,ex-9*Math.cos(q+.45),ey-9*Math.sin(q+.45),col,3);}parts.push('<circle cx=\"'+ex+'\" cy=\"'+ey+'\" r=\"3\" fill=\"'+col+'\"/>');}line(335,45,335,260,'#d9d5ca');for(const cx of [165,505]){line(cx-140,165,cx+140,165,'#dad8d1');line(cx,45,cx,275,'#dad8d1');}parts.push('<circle cx=\"165\" cy=\"165\" r=\"60\" fill=\"none\" stroke=\"#9bacae\" stroke-dasharray=\"4 4\"/>');text(40,30,'A = [ α  −ω ; ω  α ]');text(40,284,'蓝：单位向量 v；橙：响应 Av');arrow(165,165,x,y,60,'#2266a8');arrow(165,165,ax,ay,60,'#b96a12');text(40,54,'v·Av = α = '+A.toFixed(2));text(370,30,'固定载荷 f = (1, 0)，求 Au = f');if(ok){arrow(505,165,1,0,rs,'#2266a8');arrow(505,165,ux,uy,rs,'#25805a');text(370,284,'蓝：f；绿：u（本图单独缩放）');out.textContent='||u|| = '+un.toFixed(3)+'；'+(A>0?'定理上界 1/α = '+(1/A).toFixed(3)+'。α>0 时，任意载荷都受这一保证约束。':'α=0，强制性条件失效；但 ω>0 时，这个二维例子仍可逆。充分条件不等于必要条件。');}else{text(385,150,'A=0，而 f≠0：没有解','#b24530');text(370,284,'α 与 ω 同时为零时，所有输入都映到零');out.textContent='当前 A=0：强制性失效，非零载荷没有解。把 α 调回正数，就重新得到存在、唯一和范数上界。';}plot.innerHTML=parts.join('');}for(const input of [a,w,t])input.addEventListener('input',draw);draw();})();",
+      "caption": "拖动 α、旋转分量 ω 和测试方向 θ：左图展示同一向量及其响应，沿原方向的内积恒为 α；右图对固定载荷直接求解。α>0 时解总存在且唯一，α=0、ω>0 时本例仍有解，两者都为零时无解。这个二维算例展示充分条件与失效边界，不能替代无限维证明。"
+    }
+  },
+  "crossover": {
+    "theory": "随机网格平移与多参数持续同调",
+    "theory_en": "Random Grid Translations and Multiparameter Persistent Homology",
+    "field": "代数拓扑 / 随机离散化",
+    "era": "多参数持续同调在近年的可计算表示与 multipers 工具中逐渐实用；2026 年 12 月的新论文专门研究平移网格后的平均稳定性",
+    "trigger": {
+      "title": "Stability of Discretized Multiparameter Persistence under Random Grid Translations",
+      "url": "https://arxiv.org/abs/2612.47414v1"
+    },
+    "one_liner": "让尺度网格多挪几次，别把一个孔的命运押在某条刻度线上。",
+    "pc_problem": "靶子是带孔管件、支架等扫描片段的局部检索：既想识别孔洞，又想排除稀疏离群点，于是同时按几何半径和局部稀疏程度计算拓扑描述子。固定的 $16\\times16$ 参数网格只要碰巧切过结构变化的位置，小幅测量扰动就可能让计数跳变。若每个格点记录连通分支与环的数量，一块片段就是 512 维。计算也不便宜：完整构造到三角形时，64 点共有 $64+\\binom{64}{2}+\\binom{64}{3}=43744$ 个单形，128 点则有 349632 个，约增八倍；这些是组合计数，实际半径截断可能更少。不能直接把这套东西铺到百万点整帧。",
+    "theory_core": "持续同调记录结构随阈值增长如何出现、合并或消失；多参数版本同时改变几何尺度和另一项属性。设 $M$ 是这种持续模，$G$ 是有限乘积网格，$\\Psi(M_{G+\\tau})\\in[0,1]^m$ 是在平移量 $\\tau$ 下得到的有界、同构不变特征，$m$ 是特征维数。新论文证明，平移分布各边缘密度有界时，平均特征 $\\bar\\Psi(M)=\\mathbb E_\\tau\\Psi(M_{G+\\tau})$ 对论文定义的 1-presentation 距离满足 Lipschitz 型稳定界；有界性与同构不变性都是条件。实现中用 $K$ 次独立抽样近似期望，每维蒙特卡洛均方根误差至多为 $1/(2\\sqrt K)$；有限 $K$ 的特征仍可能跳变，不能把期望的定理直接当成一次计算的稳定证书。",
+    "bridge": "对应关系放在参数空间里：第一轴 $r$ 对应允许连接的点间距离，第二轴 $c$ 对应可纳入点的稀疏程度上限；可先用点到第八近邻的距离作为稀疏程度，数值越小代表局部越密。顶点达到自身 $c$ 后加入，边达到两端稀疏程度的最大值及自身长度后加入，三角形的等级取三个顶点与三条边的对应最大值，得到嵌套的二维过滤。每个格点的零维、一维同调维数，分别对应连通分支和环，按预先固定上限截断、归一化后符合有界特征要求。两轴预先选定步长 $s_r,s_c>0$，独立均匀抽取 $\\tau\\in[0,s_r)\\times[0,s_c)$ 作为共同网格平移。平移的是半径–稀疏程度网格的起点，点的 XYZ 坐标保持原样；理论对象与几何坐标不能混淆。待验证的增量是：这种平均在扫描噪声与密度变化下，能否提高小片段检索的稳定性，且值得额外的同调计算成本。",
+    "angles": [
+      {
+        "dim": "复杂度",
+        "idea": "每个片段先固定 64 个点，完整建立顶点、边、三角形及两项连续等级，再给不同网格平移复用。把每次重建距离、重新枚举三角形，改成只改变等级落在哪个网格区间；先用库里的精确小例子核对，再考虑增量更新。",
+        "gain": "几何与等级的预处理由 $K$ 次降为 1 次，$K=8$ 时这部分约少算八倍；约 4.4 万个单形的后续拓扑计算仍要为各次平移付费，不能据此声称总耗时快八倍。",
+        "cost": "完整二骨架含立方数量级的三角形；64 点上能算，不代表扩到几千点仍能算。半径截断会改变共同复形，必须另做精确性检查。"
+      },
+      {
+        "dim": "存储",
+        "idea": "单形的两个等级各存一份 float32，边界索引独立存储。每算完一个平移的 512 维结果就累加均值和二阶统计量，释放该次临时矩阵；输出只保留平均特征、网格参数与随机种子。",
+        "gain": "64 点的两项等级约占 0.35 MB，边界索引与同调约化矩阵另计。K=8 时，平移特征本身由八份约 16 KB 降成一份均值约 2 KB；计入在线方差再多一份，收益只针对这部分缓存。",
+        "cost": "峰值内存往往由同调约化决定，流式平均未必显著降低总峰值。不得用 2 KB 的最终描述子冒充整个算法的内存。"
+      },
+      {
+        "dim": "算法优化",
+        "idea": "第一版只用截断后的 H0、H1 维数表，先不计算更昂贵的多分次自由分解。分别固定 K=1、4、8、16，所有成对扰动共享同一组平移，以减少比较时的抽样噪声；在训练划分选定 K 和两轴步长后锁定测试配置。",
+        "gain": "K 从 4 增到 16，抽样均方根误差界缩小一半，代价约为四倍拓扑计算；这是抽样精度的量级，不是检索精度承诺。省去多分次自由分解的收益需实测，不预报倍率。",
+        "cost": "平均会抹淡窄尺度的真实孔洞，太粗的网格仍会丢信息。两轴单位须先固定归一化；按每个测试片段临时挑最优平移会破坏比较口径。"
+      }
+    ],
+    "experiment": [
+      "第 1–2 天，纯 CPU：用 GUDHI 或 multipers 在 16–24 点的合成圆环和实心团上跑通半径–稀疏程度过滤，先取 4×4 网格、4 次平移，核对连通分支和环的计数。",
+      "第 3–5 天：固定同一顶点与单形集合，只扰动坐标及其过滤等级，比较固定网格和平均网格的描述子变化；用独立大样本平移均值作为参考，分开估计离散误差与抽样误差。",
+      "第 2 周：从公开几何网格生成带孔与无孔的扫描片段，固定每片段 64 点、相同物理尺度，按原始物体划分训练与测试；扫 8×8、16×16 网格及 K=1、4、8、16。",
+      "第 3 周：加入坐标噪声、非均匀重采样与局部遮挡，比较普通单参数持续图、multipers 已有稳定向量化和本方案的最近邻检索；报告 Recall@1、同物体描述子距离、CPU 总时长和峰值内存。点数变化与遮挡属于额外经验测试，不继承固定复形的等级扰动保证。"
+    ],
+    "prior_art": [
+      {
+        "title": "Stability of Discretized Multiparameter Persistence under Random Grid Translations",
+        "url": "https://arxiv.org/abs/2612.47414",
+        "note": "已经证明网格平移平均的稳定性并在 MUTAG 分子图上试验；本期只能研究三维扫描片段的具体落地，平均操作本身已有出处。"
+      },
+      {
+        "title": "Stable Vectorization of Multiparameter Persistent Homology using Signed Barcodes as Measures",
+        "url": "https://papers.nips.cc/paper_files/paper/2023/file/d75c474bc01735929a1fab5d0de3b189-Paper-Conference.pdf",
+        "note": "NeurIPS 2023 已提供基于有符号条形码测度的稳定向量化，是需要对比的成熟路线；本方案只考察固定离散网格的边界敏感性是否值得单独处理。"
+      },
+      {
+        "title": "multipers: Multiparameter Persistence for Machine Learning",
+        "url": "https://davidlapous.github.io/multipers/",
+        "note": "工具已经支持点云的几何–密度双过滤和多种表示，不宜把“点云同时使用尺度与密度”当成贡献；可复用它建立基线。"
+      }
+    ],
+    "reality_check": "遮挡会真的切断环，密度重采样也会改变近邻等级与点的对应关系；平均刻度线救不了丢失的几何，还可能把仅存的窄孔信号一起抹平。"
+  },
+  "papers": [
+    {
+      "domain": "ai",
+      "title": "Omni Agents' Last Exam",
+      "title_zh": "OmniALE：让多模态 Agent 真正交出可验收的成品",
+      "url": "https://arxiv.org/abs/2612.48994",
+      "authors": "Jiahao Wang、Yize Zhang、Yukai Huang 等",
+      "one_liner": "没交文件、项目打不开，流畅的操作过程也救不了零分。",
+      "summary_zh": "OmniALE 收集 8 个领域的 88 项长流程音视频任务，让 Agent 在统一环境里使用专业软件和 24 个本地专用模型。评分会检查文件完整性、重新渲染工程，再结合确定性指标与多模态判断。作者测试的 17 种模型与执行框架组合中，最好平均分为 62.34；零分案例里有 70.5% 卡在缺少交付物或硬性验收门槛，说明完成判据必须进入执行流程。",
+      "tags": [
+        "Agent",
+        "多模态评测",
+        "交付验收"
+      ],
+      "hf_url": "https://huggingface.co/papers/2612.48994",
+      "upvotes": 93,
+      "affiliation": "NJU-LINK Lab"
+    },
+    {
+      "domain": "ai",
+      "title": "WoRV-0: Native Robot Control with Memory and Reasoning from Simulated Demonstrations",
+      "title_zh": "WoRV-0：把记忆、推理和机器人动作一起教给 9B 模型",
+      "url": "https://arxiv.org/abs/2612.47164",
+      "authors": "Suhwan Choi、Jaeyoon Jung、Seonghu Jeon 等",
+      "one_liner": "动作写成文字之后，训练数据也得教它何时回头看。",
+      "summary_zh": "WoRV-0 用文本关键位姿描述动作与请求反馈的时机，并把专家当时看见什么、记住什么、作何决定一起写入模拟示范。在 2.6 万条示范上进行 401 个 H200 GPU 小时的机器人监督训练后，作者报告 RoboMME 成功率 93.1%、LIBERO-PRO 成功率 71.5%。这笔算力只对应机器人训练阶段，不能理解成从头训练一个 9B 底座的总成本；目前结果也主要建立在仿真评测上。",
+      "tags": [
+        "VLM",
+        "机器人控制",
+        "记忆"
+      ],
+      "hf_url": "https://huggingface.co/papers/2612.47164",
+      "upvotes": 107,
+      "affiliation": "worv-ai"
+    },
+    {
+      "domain": "embodied",
+      "title": "AnthroVLA: Towards Human-Like Whole-Body Intelligence",
+      "title_zh": "AnthroVLA：边走边操作，先把动作块的坐标系接稳",
+      "url": "https://arxiv.org/abs/2612.49157v1",
+      "authors": "Xuchuan Chen、Zekun Qi、Yintianrun Zhang 等",
+      "one_liner": "身体一直在移动，旧动作却还活在预测那一刻的坐标系里。",
+      "summary_zh": "AnthroVLA 的上层策略只预测手腕与脚踝位姿，再由全身跟踪器补足其他关节，分别利用约 5 万小时第一视角视频和 4000 多小时人体运动数据。它把动作块锚定到预测时的身体坐标系，处理机器人行走过程中参考系持续移动造成的接续跳变。Unitree G1 上四项任务的平均成功率为 82.5%，每项使用 200 条机器人与 1000 条人体示范；这是大规模预训练后的系统结果，复现门槛远高于动作接续模块本身。",
+      "tags": [
+        "全身控制",
+        "VLA",
+        "动作分块"
+      ]
+    },
+    {
+      "domain": "ai",
+      "title": "SkyCUA: Towards Real-Time Computer-Use Agents",
+      "title_zh": "SkyCUA：常规点击走快通道，难步骤再调用显式推理",
+      "url": "https://arxiv.org/abs/2612.48821",
+      "authors": "Yuhan Guo、Pengfei Wang、Qiankun Shi 等",
+      "one_liner": "每次点击都长想一遍，桌面已经变了。",
+      "summary_zh": "SkyCUA 在共享的冻结底座上训练快速动作槽和结构化预测头，把截图直接映射成点击。慢教师的动作前隐藏状态用于蒸馏，困难步骤再交回显式推理模型，并留下短计划供快策略继续执行。作者在桌面、网页、移动网页及实时交互任务上报告延迟下降；实际收益仍取决于路由是否及时识别了需要慢想的步骤。",
+      "tags": [
+        "GUI Agent",
+        "蒸馏",
+        "推理延迟"
+      ],
+      "hf_url": "https://huggingface.co/papers/2612.48821",
+      "upvotes": 50,
+      "affiliation": "Accio"
+    },
+    {
+      "domain": "ai",
+      "title": "R-DiT: Recursive Diffusion Transformers",
+      "title_zh": "R-DiT：让扩散 Transformer 的同一组模块多算几遍",
+      "url": "https://arxiv.org/abs/2612.48479",
+      "authors": "Hojung Jung、Youngrok Park、Sihyun Yu 等",
+      "one_liner": "参数可以复用，递归计算的账还是要付。",
+      "summary_zh": "R-DiT 在一次去噪内部反复调用共享 Transformer 块，同时告诉模型当前的扩散时刻与递归轮次，并按去噪阶段分配递归深度。作者在 ImageNet 256×256 上报告，只用一个和三个独立块分别达到 FID 2.25、1.65，FID 越低表示生成分布更接近参考数据。这里节省的是独立参数与权重存储，评估效率仍需把重复调用次数、总计算量及延迟一起列出。",
+      "tags": [
+        "扩散模型",
+        "权重共享",
+        "计算分配"
+      ],
+      "hf_url": "https://huggingface.co/papers/2612.48479",
+      "upvotes": 23,
+      "affiliation": "KAIST AI"
+    },
+    {
+      "domain": "ai",
+      "title": "Does Looping Really Reduce Chain-of-Thought Length in Reasoning LLMs?",
+      "title_zh": "循环语言模型为什么少写了推理？先把计算量配平",
+      "url": "https://arxiv.org/abs/2612.45939",
+      "authors": "Xiaoyang Chen、Zefeng He、Xinyu Zhang 等",
+      "one_liner": "少存几层权重，不等于少做几层计算。",
+      "summary_zh": "这项研究在六个开放权重模型上，对比共享循环块与展开后的非共享版本，并严格匹配每个 token 的计算量。在作者的比较中，单独共享参数没有带来准确率或推理长度优势；常见的短答案收益主要伴随更多计算，以及原本冗长的错误尝试转为较短的正确答案。它与 R-DiT 并不冲突：共享参数的显存优势依然成立，但准确率、输出长度和计算预算需要分别归因。",
+      "tags": [
+        "循环模型",
+        "推理评测",
+        "算力控制"
+      ],
+      "hf_url": "https://huggingface.co/papers/2612.45939",
+      "upvotes": 21
+    },
+    {
+      "domain": "ai",
+      "title": "WorldBind: Surfel-Anchored Memory for Persistent World Generation",
+      "title_zh": "WorldBind：给生成世界的记忆留一份可靠旧底片",
+      "url": "https://arxiv.org/abs/2612.47186",
+      "authors": "Zijie Wu、Wenbo Hu、Wangbo Yu 等",
+      "one_liner": "回到老地方，别让刚生成的错误覆盖了旧证据。",
+      "summary_zh": "WorldBind 把小面元形式的三维表面记忆与历史关键帧纹理结合，在二维追踪表面对应，再用多视角射线一致性决定是否更新几何。外观仍锚定到可信的早期关键帧，通过深度反向投影构造新视角条件，减少多次重访时误差反复写回记忆。作者在记忆污染和长距离漫游测试中报告漂移改善；生成世界的一致性结果仍需和真实场景的几何准确性区分开。",
+      "tags": [
+        "世界模型",
+        "三维记忆",
+        "长期一致性"
+      ],
+      "hf_url": "https://huggingface.co/papers/2612.47186",
+      "upvotes": 14,
+      "affiliation": "ARC Lab, Tencent"
+    },
+    {
+      "domain": "bio",
+      "title": "Beyond AI structure prediction: Resolving ambiguity with an adaptive Bayesian loop of NMR experiments",
+      "title_zh": "分子结构猜不准时，下一张核磁谱该怎么测",
+      "url": "https://arxiv.org/abs/2612.48764v1",
+      "authors": "Florin Teleanu、Kushal Seetharam、Haribabu Arthanari 等",
+      "one_liner": "候选结构都能解释旧谱，再多猜几遍也长不出新证据。",
+      "summary_zh": "这项工作用自旋动力学预测不同候选结构对短选择性核磁共振实验的响应，再按单位仪器时间的信息收益选择下一项测量。验证阶段把模拟得到的后续谱送回贝叶斯更新循环；在十个歧义案例中，信噪比为 30 且质子指认未知时，正确选定比例为 80%。这仍是基于模拟谱的验证，而且正确结构必须已经在候选列表里；循环能够挑选，不能修复一份漏掉真答案的列表。",
+      "tags": [
+        "NMR",
+        "实验设计",
+        "结构鉴定"
+      ]
+    },
+    {
+      "domain": "chip",
+      "title": "In-Place Updating of Neural Network Weights in NOR Flash Memory Without Erase Operations",
+      "title_zh": "InPlace：顺着 NOR 闪存只能清零的方向更新模型",
+      "url": "https://arxiv.org/abs/2612.48998v1",
+      "authors": "S. M. Mahbub Uddin Ahmed",
+      "one_liner": "把存储器的写入限制，提前写进训练约束。",
+      "summary_zh": "NOR 闪存把比特由 1 改成 0 容易，反向设置通常要擦掉整块；InPlace 因而只允许服务器把权重更新到清零可达的数值，每轮最多改 10% 的权重。作者在约 2 万至 28 万权重的小网络中做连续更新，并在 ESP32 上检验掉电恢复与更新后推理。辅助参数区仍需偶尔擦除，权重里的可清零余量也有限；最大模型接近全量更新的精度表现依赖历史数据回放。",
+      "tags": [
+        "边缘学习",
+        "NOR Flash",
+        "模型更新"
+      ]
+    },
+    {
+      "domain": "quantum",
+      "title": "When error detection beats error mitigation in Hamiltonian simulation",
+      "title_zh": "量子降噪怎么比成本：把失败运行和偏差也算进去",
+      "url": "https://arxiv.org/abs/2612.49029v1",
+      "authors": "Yichen Xie、Songqinghao Yang",
+      "one_liner": "方差小了，物理门的总账未必跟着小。",
+      "summary_zh": "论文比较两种办法：用额外检查丢弃出错运行，以及用概率性误差抵消在平均意义上去掉噪声，统一计算达到 0.01 均方根误差所需的物理双量子比特门总数。作者发现，检查漏掉的错误会留下偏差，单看采样方差容易选错方法；只抵消这些漏检错误的混合方案，在部分四自旋模型中把 CNOT 成本降到原来的约四分之一至三分之一。这个 2.9–3.8 倍收益只出现在编码开销较小的具体模型里，局域场和稀疏芯片上的路由都可能把优势吃掉。",
+      "tags": [
+        "量子误差检测",
+        "误差缓解",
+        "资源核算"
+      ]
+    }
+  ],
+  "repos": [
+    {
+      "name": "opendatalab/MinerU",
+      "url": "https://github.com/opendatalab/MinerU",
+      "language": "Python",
+      "stars": 90562,
+      "stars_today": "971",
+      "domain": "ai",
+      "one_liner": "先把论文的表格和公式读对，再给检索加花样。",
+      "summary_zh": "MinerU 把 PDF、Office 等复杂文档转换成便于模型处理的 Markdown 或结构化 JSON，覆盖版面、表格、公式与 OCR。适合给知识库补一层可追溯的文档解析；复杂跨页表格和扫描件仍要抽样对照原页，输出结构化不等于抽取无误。"
+    },
+    {
+      "name": "hatchet-dev/hatchet",
+      "url": "https://github.com/hatchet-dev/hatchet",
+      "language": "Go",
+      "stars": 8747,
+      "stars_today": "22",
+      "domain": "ai",
+      "one_liner": "长任务出错之后，能从哪一步接着跑才是重点。",
+      "summary_zh": "Hatchet 是后台任务和持久工作流编排引擎，用来管理任务依赖、执行状态和重试。长时间数据处理、Agent 工具链与批量评测都能用上；重试过程中会写外部状态的步骤，仍需应用自己设计幂等行为。"
+    },
+    {
+      "name": "bytedance/deer-flow",
+      "url": "https://github.com/bytedance/deer-flow",
+      "language": "Python",
+      "stars": 88262,
+      "stars_today": "403",
+      "domain": "ai",
+      "one_liner": "研究型 Agent 的复杂度，很快就会落到运行环境上。",
+      "summary_zh": "DeerFlow 提供长流程 Agent 的执行框架，把沙箱、记忆、工具和可扩展技能组织起来，仓库当前主线已是重写后的 2.0。适合观察复杂任务如何拆解、执行与恢复；复现时要记录模型、提示和外部工具配置，框架本身不能保证任务质量。"
+    },
+    {
+      "name": "OpenBMB/MiniCPM-o",
+      "url": "https://github.com/OpenBMB/MiniCPM-o",
+      "language": "Python",
+      "stars": 28030,
+      "stars_today": "208",
+      "domain": "ai",
+      "one_liner": "边听边说之外，还要在工具运行时接住新指令。",
+      "summary_zh": "MiniCPM-o 仓库已在 12 月 29 日开放 MiniCPM-o 5.5 的权重与部署资料，当前版本采用 35B-A3B 混合专家结构，把音视频输入、说话、推理与工具调用放在同一交互时间线上。适合做持续交互原型；3B 激活参数不能直接当成需要加载的总权重大小，部署前仍需按具体量化与缓存配置算内存。"
+    },
+    {
+      "name": "firecrawl/firecrawl",
+      "url": "https://github.com/firecrawl/firecrawl",
+      "language": "TypeScript",
+      "stars": 227339,
+      "stars_today": "1,192",
+      "domain": "ai",
+      "one_liner": "网页抓取真正麻烦的部分，常常藏在正文出现之前。",
+      "summary_zh": "Firecrawl 为 Agent 提供网页搜索、抓取和页面交互接口，可把页面内容整理成更适合后续处理的结果。适合持续更新资料库或带浏览器交互的采集流程；托管服务与本地部署能力需分别核对，动态页面的等待和重试也要计入成本。"
+    },
+    {
+      "name": "shinyobjectz/raea",
+      "url": "https://github.com/shinyobjectz/raea",
+      "language": "TypeScript",
+      "stars": 9537,
+      "stars_today": "430",
+      "domain": "ai",
+      "one_liner": "把动画场景写成代码，修改就有了可检查的落点。",
+      "summary_zh": "raea 是本地渲染引擎，让 Agent 用 TypeScript 场景与组件制作视频、动态图形、三维内容和浏览器游戏，渲染使用自己的 GPU。适合需要反复改时序、布局和镜头的程序化制作；仓库展示的单个速度案例不能替代自己素材与分辨率下的性能测试。"
+    }
+  ],
+  "news": [
+    {
+      "domain": "ai",
+      "title_zh": "River 发布 2.66T 开放权重基座，每个 token 激活 52.8B 参数",
+      "url": "https://river.ai/river-1-base",
+      "source": "River AI",
+      "summary_zh": "River AI 在 12 月 31 日发布 River-1-Base，官方模型卡列出 2.66 万亿总参数、每个 token 激活 528 亿参数，以及原生约 100 万 token 上下文。它是未经指令后训练的基座模型，训练效率和领先性能属于公司自报；总权重与服务端存储仍是集群量级，不能把稀疏激活理解成单卡可运行。"
+    },
+    {
+      "domain": "chip",
+      "title_zh": "SK hynix 已启动 HBM4E 量产，先做八层 32GB 版本",
+      "url": "https://news.skhynix.com/en/mass-production-hbm4e/",
+      "source": "SK hynix Newsroom",
+      "summary_zh": "年末芯片综述提到的 HBM4E 进展，对应 SK hynix 12 月 27 日的公告：先量产八层 32GB 版本，采用 1c DRAM 与 12nm 基底芯片。公司给出的单引脚速率超过 16Gbps，能效较前代改善超过 20%；首批量产、客户认证与大规模供货是不同阶段，公告没有给出统一放量日期。"
+    },
+    {
+      "domain": "energy",
+      "title_zh": "Aurora 数据中心计划用计算调度响应电网紧张，目标削减约两成负荷",
+      "url": "https://spectrum.ieee.org/aurora-energy-flexible-data-center",
+      "source": "IEEE Spectrum",
+      "summary_zh": "IEEE 年末专题追踪弗吉尼亚 Aurora 项目：96MW 设施计划在 2027 年逐步投运，通过延迟、暂停部分任务及限制 GPU 功率，争取按电网信号降低约 20% 的用电需求。项目早在 2025 年已经公布，本次是进度报道，20% 仍是整场目标而非已完成的实测；交互推理与可推迟的批处理需要分别调度。"
+    },
+    {
+      "domain": "energy",
+      "title_zh": "Meta 的路易斯安那供电扩建获批，年末争论转向长期成本由谁承担",
+      "url": "https://www.entergy.com/news/metas-data-center-in-richland-parish-brings-4b-in-customer-benefits-set-to-save-entergy-louisiana-customers-an-average-of-100-annually-on-their-bills",
+      "source": "Entergy / The Verge",
+      "summary_zh": "The Verge 的年末电力回顾可追溯到一项更早的实际进展：路易斯安那监管机构在 12 月 16 日批准为 Meta 项目增加七套发电机组和三项电池设施，新增发电能力约 5.3GW。Entergy 公告称协议含 20 年最低电费义务，并预测其他用户可获收益；这些收益是公司的长期测算，设施建设、燃料成本和实际利用率仍决定最终账单。"
+    },
+    {
+      "domain": "chip",
+      "title_zh": "Rapidus 的 2027 年 2nm 目标，需要制造与设计生态一起兑现",
+      "url": "https://www.rapidus.inc/en/news_topics/information/20261208-1/",
+      "source": "Rapidus / IEEE Spectrum",
+      "summary_zh": "IEEE 的 2027 年工程展望把 Rapidus 的 2nm 制造列为待兑现计划，不能当作已经量产的消息。作为当前准备进度，Rapidus 在 12 月 8 日公布 CORE 生态扩展到 37 家合作伙伴，覆盖设计、IP、EDA、云与芯粒方案；合作名单能帮助客户启动设计，但良率、产能及量产交付仍要分别验证。"
+    },
+    {
+      "domain": "energy",
+      "title_zh": "SPARC 把 2027 年作为聚变增益目标，后续发电示范另有装置",
+      "url": "https://cfs.energy/technology/sparc/",
+      "source": "CFS / IEEE Spectrum",
+      "summary_zh": "IEEE 年末展望中的 SPARC，官方当前目标是在 2027 年实现大于 1 的等离子体聚变增益，装置仍在建设推进中。这个增益是聚变功率与输入等离子体的外部加热功率之比，不是整个设施已经实现净发电；CFS 把向电网供电的任务放在后续 ARC 装置上。"
+    },
+    {
+      "domain": "ai",
+      "title_zh": "一份 Mac 本地推理实测：24GB M4 配低比特模型达到每秒 70–80 token",
+      "url": "https://wwws.nightwatchcybersecurity.com/2026/12/31/good-enough-local-inference-on-mac/",
+      "source": "Nightwatch Cybersecurity",
+      "summary_zh": "Nightwatch 12 月 31 日公布自己的本地编码辅助配置：24GB 内存的 M4 Mac 配合 Splash、Pi 和 Q2 量化的 Qwen3.6-35B-A3B，报告每秒约 70–80 token、内存占用约 13–15GB。16GB M4 MacBook Air 的结果约为每秒 25 token，并使用更小上下文；这是特定模型与工作负载的经验报告，没有统一质量基准，也不能直接推广到长上下文或多会话。"
+    },
+    {
+      "domain": "ai",
+      "title_zh": "Chromium 已进入 F-Droid，但这个构建仍会默认连接部分 Google 服务",
+      "url": "https://f-droid.org/packages/org.chromium.chrome.fdroid/",
+      "source": "F-Droid",
+      "summary_zh": "12 月 31 日社区热议的 Chromium 条目，实际已于 12 月 23 日加入所列稳定版本；它由 F-Droid 从源码构建，属于非官方 Android 发行版本。项目用 microG 和占位库替换部分 Google 依赖，关闭初次启动时的使用统计流程，但默认搜索、组件更新等仍可能连接 Google 服务；加入开源应用仓库不等于所有网络行为都已改变。"
+    }
+  ],
+  "research_ideas": [
+    {
+      "domain": "ai",
+      "type": "repo",
+      "title": "给少视角 3D 重建做一份能自动核验的数据来路清单",
+      "based_on": [
+        {
+          "title": "What Honest Evaluation Changes in Few-View Gaussian Splatting: Poses, Protocols and Geometry",
+          "url": "https://arxiv.org/abs/2612.47553v1"
+        },
+        {
+          "title": "3D-scene-reconstruction-from-few-images：作者的实验代码与划分",
+          "url": "https://github.com/KunalChavan245/3D-scene-reconstruction-from-few-images"
+        }
+      ],
+      "why_now": "12 月 30 日的研究已系统比较训练视图估姿与全图估姿，作者也公开了划分和逐次结果。可以马上把这些经验做成跨实验目录的审计工具：记录相机位姿、初始点云和测试时优化各自用过哪些图像；增量是可复用的依赖核验，不把发现评测泄漏当新贡献。",
+      "feasibility": "单人约 2 周，清单生成与依赖核对用 CPU；少量复现实验预计一张 24GB GPU 可完成，具体取决于场景分辨率和高斯点数。只挑两个 LLFF 场景与 3、9 视图设置，不重跑论文的 4244 次实验。",
+      "route": [
+        "第 1–2 天，跑通作者一个场景的一套训练视图估姿基线，记录峰值显存、配置、图像划分和输出指标；先确认当前依赖版本与公开数据能完整运行。",
+        "第 3–4 天，给 COLMAP、前馈位姿文件、点云初始化和测试位姿细化分别生成清单，记录输入图像内容摘要、上游产物标识和训练/测试角色，串成可追溯依赖图。旧产物缺少来路时标成未知。",
+        "第 5–7 天，实现三个明确检查：测试图像是否进入训练相机估计、是否进入初始化、是否参与测试位姿优化；用人为加入的一张测试图、重命名副本和确实缺失元数据的案例核对告警。测试位姿优化作为协议项披露，不能一概判为违规。",
+        "第 2 周，在两场景、两视图数上比较原协议与仅训练图像协议，固定同一初始点云及渲染训练预算；同时复核分半幅图像的测试位姿细化，报告 PSNR 与几何误差，避免调参像素和评分像素混用。",
+        "收尾导出一页可读报告和机器可读 JSON，列出每项证据、未知依赖、运行耗时与显存；先支持作者目录和一个标准 COLMAP 目录，限制适配面。"
+      ],
+      "risk": "清单只能证明被记录的数据依赖；已经算好的位姿若没有过程记录，工具无法从结果数值反推出是否使用过测试图像。"
+    },
+    {
+      "domain": "ai",
+      "type": "paper",
+      "title": "续训之前的层间梯度冲突，能不能预报 LoRA 会忘多少",
+      "based_on": [
+        {
+          "title": "Where Should the LoRA Rank Go? Layer-wise Capacity Placement under Sequential Fine-Tuning",
+          "url": "https://arxiv.org/abs/2612.48685v1"
+        },
+        {
+          "title": "AdaLoRA: Adaptive Budget Allocation for Parameter-Efficient Fine-Tuning",
+          "url": "https://arxiv.org/abs/2303.10512"
+        }
+      ],
+      "why_now": "12 月 30 日的论文在等参数预算下没有发现稳定胜出的层区，摘要也明确说明主要结果只有单种子。作者仓库已经包含谱分配和多种子确认脚本，AdaLoRA 也早已研究预算分配；可以另问一个可检验的问题：阶段二开始前，旧任务与新任务的分层梯度冲突，能否预测最终遗忘，而不是再发明一个分配名字。",
+      "feasibility": "Qwen3-4B-Instruct-2507 做 NF4 QLoRA，短上下文、微批量 1，预计单张 24GB GPU 可跑；一至两张卡按配置串行或并行，单人约 2–3 周。先按每阶段 50 万至 100 万个参与损失的 token 限预算，第一天实测耗时后冻结规模。",
+      "route": [
+        "第 1–2 天，按作者仓库的单 GPU smoke 配置跑通一次指令→数学的两阶段训练与评测；smoke 只验证流程，不拿八道题的分数得出科学结论。",
+        "从训练数据划出独立校准集，排除 IFEval 和 GSM8K 测试重合项；在阶段一结束的检查点上，分别算旧任务、新任务对各层 q_proj、v_proj 适配器的平均梯度及夹角，固定随机样本与统计口径。",
+        "保持约 590 万可训练参数、相同目标模块、token 数和优化器重置规则，对均匀、前段集中、中段集中、后段集中四种配置，各跑两种任务顺序和三个种子。完整评估初始、阶段一、阶段二三个时点，分开记录最初迁移损失与续训遗忘。",
+        "预先固定一个简单冲突分数，只在校准任务上确定其聚合方式；检验它对遗忘大小及配置排序的预测，用留一任务顺序验证，并与单看层号、梯度范数的预测比较。数据点按运行与任务组织，不能把相关层当成独立重复。",
+        "在时间允许时加一组官方 AdaLoRA 基线，匹配最终参数预算并单列其训练期间额外预算；发布所有种子和负结果。如果冲突分数连均匀分配都选不稳，结论就限定为预测失败。"
+      ],
+      "risk": "校准梯度是局部信号，最终遗忘还受优化器路径与任务顺序影响；两项任务上的相关性不能包装成普适的层级分配规律。"
+    }
+  ]
+}
