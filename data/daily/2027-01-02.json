@@ -1,0 +1,458 @@
+{
+  "date": "2027-01-02",
+  "editor_note": "这期我最想先点开 webProgramBench：界面、服务和持久化一起查，才看得出一个应用到底做完了多少。机器人这边，一篇让模型筛选自己想象的视频，另一篇重放失败、分别练预防和补救，监督信号从哪里来，比模型名字更有意思。材料模拟和原子阵列也在省成本，但省的是不同的东西：前者减少昂贵的力计算，后者让操作跟上运动中的原子。再看两起数据披露，标题和摘要这类看似边缘的信息，也得算进系统真正处理的数据里。",
+  "story": {
+    "title": "她没有补上那层粉砂",
+    "field": "沉积地质学 / 地层解释",
+    "paragraphs": [
+      "阿澄给海岸博物馆做一块古海湾剖面模型，桌上只有一支钻孔岩芯和一张空白底图。岩芯从下往上，先是粗砂，再过渡到粉砂，最后是带海生贝壳的泥。她顺手画了三条横贯整个海湾的色带：先到处铺砂，后来一起铺粉砂，再一起铺泥。馆长问，远处同样一层泥也一定和这里同时形成吗？没有钱再打一排钻孔，她只能先把这张看起来最整齐的图留下。",
+      "指导老师让她去看今天的海岸：脚下的沙滩往外接着较细的沉积物，更远的平静水域才容易留下泥。回馆后，她用三张透明片表示三个时刻，每张都有从岸边到外海的几条相邻色带，只让岸线逐张向陆地退。把片子叠起来，一根代表钻孔的红针穿过的位置，竟然也依次出现砂、粉砂和泥；可每一个时刻，沙滩和泥底都还各自在别处。她把原来标着同一年代的三条横线擦了，沿着移动的岸线重新画。",
+      "隔天，邻馆借来另一支岩芯，砂上面直接压着泥，偏偏少了中间的粉砂。阿澄差点按昨天的模型补画一条渐变带，放大照片却看见砂顶被冲刷得凹凸不平，泥层底部还夹着从下层撕下的砂块。这次她先在界面上留了一道空白：有一段记录已经被削掉，不能再拿上下挨着的两种岩石，硬拼出当时必然挨着的两片海底。展板送印前，她给第一幅图添了连续沉积的条件，第二幅图的缺口则一直留着。"
+    ],
+    "principle": "瓦尔特相律",
+    "explanation": "瓦尔特相律把竖着的地层与横着的环境联系起来：在同一沉积体系内，若地层连续形成、没有显著侵蚀或沉积间断，垂向依次出现的沉积相，应当对应曾经在侧向相邻的环境。沉积相是岩石的粒度、构造和化石等特征组合，不能只凭一个砂字或泥字认定环境。故事是虚构的，透明片演示了岸线迁移怎样把横向的沙滩到泥底，写成某一点的纵向记录；同一种岩石也因此未必处处同龄。第三段的冲刷面让连续记录的前提失效，缺失的中间相不能凭想象补回去，也不能仅凭上下接触断言两种环境原先相邻。",
+    "source": {
+      "title": "MIT OpenCourseWare · 12.110 Sedimentary Geology（2004），History of Stratigraphic Concepts：Walther’s Law",
+      "url": "https://ocw.mit.edu/courses/12-110-sedimentary-geology-fall-2004/42dc2ead7269619978d3a71a738efd4d_l6_strat_concept.pdf#page=2"
+    }
+  },
+  "math_note": {
+    "name": "伯恩赛德引理",
+    "name_en": "Burnside's lemma",
+    "field": "抽象代数 / 有限群作用与轨道计数",
+    "one_liner": "别急着给重复对象除个数，先数每种变换留下了什么。",
+    "statement": "有限群 $G$ 是一组可复合、可撤销的对称操作，它作用在有限配置集合 $X$ 上，而且每次操作都把合法配置变成合法配置。把能靠这些操作互相变换的配置归成一类，这一类叫轨道；所有类别组成的集合记作 $X/G$。对操作 $g$，记 $\\operatorname{Fix}(g)=\\{x\\in X:g\\cdot x=x\\}$，也就是变完仍保持原样的配置。引理说，类别数恰好是每种操作的不动配置数的平均：$|X/G|=\\frac{1}{|G|}\\sum_{g\\in G}|\\operatorname{Fix}(g)|$，竖线表示集合中的元素个数。直接用配置总数除以操作数通常不对，因为对称程度不同的配置，其轨道大小可能不同。",
+    "origin": "19 世纪的置换群研究要处理一个具体麻烦：换了编号或方向的对象，究竟应算新对象还是旧对象？这个计数结论在柯西 1845 年的工作中已有形式，弗罗贝尼乌斯在 1887 年证明过它；伯恩赛德的 1897 年群论著作收录时也注明了弗罗贝尼乌斯。后来通行的名称却落在伯恩赛德身上。德格拉夫的《Algebra》第 3.6 节记录了这段沿革，也给出了用群作用数不等价着色的证明。",
+    "derivation": [
+      {
+        "math": "S=\\{(g,x)\\in G\\times X:g\\cdot x=x\\},\\qquad |S|=\\sum_{g\\in G}|\\operatorname{Fix}(g)|",
+        "note": "先把问题变成数配对：哪一种操作，能让哪一个配置不动？按操作分组，把每种操作固定的配置数相加，就是全部配对数。"
+      },
+      {
+        "math": "G_x=\\{g\\in G:g\\cdot x=x\\},\\qquad |S|=\\sum_{x\\in X}|G_x|",
+        "note": "再按配置分组。这里的稳定子 G_x，是能固定同一个配置的全部操作；每个配置贡献的配对数，正好就是它的稳定子大小。"
+      },
+      {
+        "math": "|G\\cdot x|\\,|G_x|=|G|,\\qquad \\sum_{x\\in O}|G_x|=|G|",
+        "note": "轨道 G·x 收集一个配置能变成的全部样子。轨道与稳定子的大小相乘等于群大小：能到达同一个样子的操作，总是成同样大小的一组。因此，一个轨道 O 无论含几个配置，对配对总数都恰好贡献一整份群大小。"
+      },
+      {
+        "math": "|S|=|G|\\,|X/G|\\quad\\Longrightarrow\\quad |X/G|=\\frac{1}{|G|}\\sum_{g\\in G}|\\operatorname{Fix}(g)|",
+        "note": "每个轨道贡献相同的一份，除以群大小，就留下轨道个数。这个平均自动照顾了有些配置特别对称、有些配置几乎不对称的差别。"
+      },
+      {
+        "math": "N=\\frac{q^4+q^2+2q}{4};\\qquad q=3\\Rightarrow N=24",
+        "note": "用 q 种颜色涂正方形四个顶点，只把四次旋转视为等价。原地不动固定全部 q⁴ 种；转半圈要求对角顶点同色，固定 q² 种；转四分之一圈或四分之三圈都要求四点同色，各固定 q 种。三色共有 24 类，直接拿 81 除以 4 就会算出不合理的小数。"
+      }
+    ],
+    "applications": [
+      {
+        "area": "晶体占位枚举",
+        "detail": "固定一个有限超胞和成分约束，用保持这些约束的晶体对称操作计算不等价的原子占位数，检查结构搜索是否重复或漏类。"
+      },
+      {
+        "area": "合成数据覆盖率",
+        "detail": "若数据增强来自有限个精确旋转，轨道计数能区分新增了几种真实模板、还是只重复了同一对称图案；连续姿态和近似对称不能直接套这个有限公式。"
+      },
+      {
+        "area": "环形传感器阵列",
+        "detail": "阵列没有指定起始位置时，把循环移位视为同一状态，计算离散告警图案共有多少类；若某个传感器具有特殊身份，就必须缩小允许的对称群。"
+      }
+    ],
+    "takeaway": "对称会让不同对象拥有不同数量的重复副本；数 $\\operatorname{Fix}(g)$ 的平均，比假设人人都重复 $|G|$ 次更可靠。",
+    "source": {
+      "title": "Willem A. de Graaf · Algebra，§3.6 Counting colourings，Theorem 3.6.2",
+      "url": "https://degraaf.maths.unitn.it/algnotes/algebranotes.pdf#page=70"
+    },
+    "viz": {
+      "type": "custom",
+      "caption": "切换颜色数和是否把镜像也算同类，拖动着色编号：绿框标出能固定当前着色的操作。每种操作对全部着色的不动数显示在卡片底部，平均后与直接枚举的类别数一致；这是四个顶点的有限算例。",
+      "html": "<div style=\"max-width:680px\"><label>颜色数 <select data-q><option value=\"2\">2</option><option value=\"3\" selected>3</option><option value=\"4\">4</option></select></label> <label><input type=\"checkbox\" data-mirror>镜像也算同一种</label><label style=\"display:block;margin:12px 0\">着色编号 <input data-pick type=\"range\" min=\"0\" max=\"80\" value=\"16\" step=\"1\" style=\"width:70%\"></label><canvas width=\"680\" height=\"340\" style=\"display:block;width:100%;height:auto\" role=\"img\" aria-label=\"正方形四顶点着色在旋转与镜像下的变化\"></canvas><p data-out aria-live=\"polite\"></p></div>",
+      "script": "(()=>{const root=el;const qbox=root.querySelector('[data-q]'),mirror=root.querySelector('[data-mirror]'),pick=root.querySelector('[data-pick]'),out=root.querySelector('[data-out]'),canvas=root.querySelector('canvas'),ctx=canvas.getContext('2d');const palette=['#3178c6','#ec7659','#e9bd35','#6b9d64'];function draw(){const q=Number(qbox.value),total=q**4;pick.max=String(total-1);pick.value=String(Math.min(Number(pick.value),total-1));const code=Number(pick.value),ops=[];for(let k=0;k<4;k++)ops.push({label:'转 '+(90*k)+'°',p:Array.from({length:4},(_,i)=>(i+k)%4)});if(mirror.checked)for(let k=0;k<4;k++)ops.push({label:'镜像后转 '+(90*k)+'°',p:Array.from({length:4},(_,i)=>(k-i+4)%4)});const decode=n=>Array.from({length:4},()=>{const a=n%q;n=Math.floor(n/q);return a});const encode=a=>a.reduce((s,x,i)=>s+x*q**i,0);const transform=(a,p)=>{const b=Array(4);for(let i=0;i<4;i++)b[p[i]]=a[i];return b};const fixed=ops.map(()=>0),classes=new Set();for(let n=0;n<total;n++){const a=decode(n),orbit=ops.map((op,j)=>{const b=encode(transform(a,op.p));if(b===n)fixed[j]++;return b});classes.add(Math.min(...orbit))}const a=decode(code),current=ops.map(op=>transform(a,op.p)),orbitSize=new Set(current.map(encode)).size,stabilizer=current.filter(b=>encode(b)===code).length;ctx.clearRect(0,0,680,340);ctx.fillStyle='#6d706c';ctx.font='14px sans-serif';ctx.fillText('同一个着色经过不同操作；绿框表示保持原样',14,22);const xy=[[0,0],[1,0],[1,1],[0,1]];current.forEach((b,j)=>{const x=14+(j%4)*167,y=38+Math.floor(j/4)*144;ctx.strokeStyle=encode(b)===code?'#43895b':'#d4d5cf';ctx.lineWidth=encode(b)===code?3:1;ctx.strokeRect(x,y,155,132);ctx.fillStyle='#343832';ctx.font='13px sans-serif';ctx.fillText(ops[j].label,x+8,y+20);for(let i=0;i<4;i++){ctx.fillStyle=palette[b[i]];ctx.beginPath();ctx.arc(x+58+xy[i][0]*38,y+47+xy[i][1]*38,14,0,Math.PI*2);ctx.fill();ctx.fillStyle='#17261e';ctx.font='12px sans-serif';ctx.fillText(String(b[i]+1),x+54+xy[i][0]*38,y+51+xy[i][1]*38)}ctx.fillStyle='#343832';ctx.font='12px sans-serif';ctx.fillText('全体固定数：'+fixed[j],x+8,y+119)});const sum=fixed.reduce((s,x)=>s+x,0);out.textContent='当前着色编号 '+code+'：轨道大小 '+orbitSize+' × 固定操作数 '+stabilizer+' = '+ops.length+'。全体 '+total+' 种着色，固定数之和 '+sum+' ÷ '+ops.length+' = '+(sum/ops.length)+' 类；直接枚举也是 '+classes.size+' 类。';}qbox.addEventListener('change',draw);mirror.addEventListener('change',draw);pick.addEventListener('input',draw);draw()})()"
+    }
+  },
+  "crossover": {
+    "theory": "多尺度平坦范数与对偶网络流",
+    "theory_en": "Multiscale Flat Norm and Dual Network Flow",
+    "field": "几何测度论 / 离散曲面优化",
+    "era": "2006–2007 年建立与 L1 全变分的联系，2011–2013 年发展单纯形算法，本期论文把余维一情形的网络流字典写明",
+    "trigger": {
+      "title": "Optimal Homology in Codimension One over the Integers is Network Flow",
+      "url": "https://arxiv.org/abs/2612.49574v1"
+    },
+    "one_liner": "删掉一片毛刺前，先问它替你省了多少表面积、改掉了多少体积。",
+    "pc_problem": "物体扫描常先做统计滤波、局部曲面平滑，再重建表面；离群小片可能没清干净，细腿和薄柄却先被磨掉。这里限定近乎完整、可定向的封闭物体扫描，不直接处理整幅开放街景。以 $10^5$ 个点、$128^3$ 个候选体素为一个工程算例，整网格有约 210 万个单元和 624 万对面邻接，图的容量、反向弧和工作区可能占几百 MB 到 1 GB 以上，具体取决于库。单纯加密网格既涨内存，也不会自动回答哪些薄结构该留。",
+    "theory_core": "把带朝向的曲面记作 $T$，允许用一个有符号的体积区域 $S$ 改写它，寻找 $\\mathbb F_\\lambda(T)=\\min_S\\{M(T-\\partial S)+\\lambda M(S)\\}$；$\\partial S$ 是该体积的边界，$M$ 分别量表面积和体积。它在保留多少表面、修改多少体积之间做交易，$\\lambda$ 是具有长度倒数单位的尺度参数，越大越不愿改动体积。当天论文说明，在满足其可定向余维一等条件的离散复形上，这类整数链问题可转成对偶最小费用流；不能把一般复形上的困难一并抹掉。对封闭二值区域的较简单情形，面积正则加体积差可以用 s-t 最小割求解；规则体素网格得到的是对应离散面积的最优值，仍有网格方向偏差。",
+    "bridge": "先用统一前端把点云变成初始内外标签 $u_i^0\\in\\{0,1\\}$，体素 $i$ 对应图节点，相邻体素的公共面对应图边。边容量 $a_{ij}$ 取公共面的面积，节点连接源或汇的容量由 $\\lambda v_i|u_i-u_i^0|$ 给出，$v_i$ 是体素体积，于是最小割优化 $E(u)=\\sum_{i\\sim j}a_{ij}|u_i-u_j|+\\lambda\\sum_i v_i|u_i-u_i^0|$。新曲面就是标签变化处的面，改过标签的单元直接给出体积修改量。射线确认的自由空间还可固定为空，但这是额外观测约束后的模型；未观测区域不能冒充自由空间，输入重建的错误也不会被数学公式自动纠正。",
+    "angles": [
+      {
+        "dim": "复杂度",
+        "idea": "先把整个包围盒入图改成只优化初始表面两侧各三格的窄带，带外标签冻结，按节点和邻接数统计建图工作量。先在能跑完整图的小模型上比较最优能量，再讨论加速；窄带约束改变了可行集合，不能声称仍是完整问题的全局最优。",
+        "gain": "建图和存图均为 $O(V_b+E_b)$，其中 $V_b,E_b$ 是带内节点与边数；若实测窄带占全域 5%–20%，210 万节点可减至约 10 万–42 万。这是占用率算例，求割时间必须另测，不给通用库套近线性保证。",
+        "cost": "表面位移超过三格时会撞上冻结边界；要增宽窄带并复核能量，复杂多孔物体也未必有这么低的带内占用率。"
+      },
+      {
+        "dim": "存储",
+        "idea": "用连续的节点编号和稀疏邻接存容量，保留体素坐标到节点编号的局部映射，不给每条边建立一串 Python 对象。把初始标签压成位图，体积与面面积在规则网格上按网格间距即时算，最终再由割标签导出表面。",
+        "gain": "若带内有 20 万节点，32 位编号加每节点约六条邻接，核心数值数组的目标是几十 MB 量级；相比全网格可有约一个数量级的缩减。这是布局估计，反向弧、求解器工作区和重建前端峰值都必须计入实测。",
+        "cost": "只缩小图的数组不代表端到端内存同幅下降；使用现成求解器时，其内部存储可能复制输入，过小的容量精度还会改变近似平局。"
+      },
+      {
+        "dim": "算法优化",
+        "idea": "不把 $\\lambda$ 当一个随便调的平滑强度，而是扫描有物理单位的尺度，并记录每个细柄、孤立碎片何时被删。连续模型里，半径 $r$ 的孤立球保留成本为 $4\\pi r^2$，整颗删去的成本为 $\\lambda4\\pi r^3/3$，当 $\\lambda r<3$ 时删去比完整保留便宜；这只比较两个候选，体素版还要重新算离散面积。给射线证实存在的细结构加入保护约束，再比较它是否减少了误删。",
+        "gain": "先扫 8 个对数间隔尺度，输出每个尺度的表面积、修改体积和薄结构召回率，把一次看起来更平滑的结果变成可核查的取舍；目标是在相同噪声残留率下提高细结构召回，幅度待测。",
+        "cost": "保护证据若错，会连噪声一起锁死；不同尺度的最优标签也不保证简单嵌套，未经验证不能复用同一割来跳过八次求解。"
+      },
+      {
+        "dim": "评测",
+        "idea": "把前端重建、图优化和窄带近似分成三个对照：同一批点、同一个初始网格，分别换优化器和窄带宽度。额外加入缺一面和法向翻转的坏输入，查看收益是否只是封闭化前端提前补好了表面。",
+        "gain": "先做 5 个合成形状、3 档噪声、8 个尺度，共 120 个便宜配置；输出薄结构召回与误删体积，而非只报一个平均点距。数字是实验规模安排，不是性能结果。",
+        "cost": "合成形状太规整会偏袒规则网格；至少再加入几件有独立封闭网格参照的公开物体，真实开放场景暂不纳入结论。"
+      }
+    ],
+    "experiment": [
+      "第 1–2 天用纯 CPU 和 Open3D 生成球、带细腿的封闭模型，各采五万个点并加噪，跑通统计滤波与统一重建前端；先在 64³ 网格记录表面误差、细腿召回和峰值内存。",
+      "在 16³ 玩具体上同时求稀疏线性规划与最小割，核对同一离散能量的最优值；然后扩到 64³，检查网格间距变化时面面积和体积项的单位是否一致。",
+      "扩到 128³，比较完整图与三格、六格窄带，扫描八个物理尺度，分别记录前端、建图、求割和导出表面的耗时与内存；小网格保留完整图作为近似误差参照。",
+      "第二周补几件有封闭参考网格的公开物体，并做缺面与法向翻转对照；只有在同噪声残留下保住更多薄结构、且端到端资源确有下降时才保留方案。单人约 2–3 周、32 GB 内存 CPU 即可，GPU 非必需。"
+    ],
+    "prior_art": [
+      {
+        "title": "L1TV computes the flat norm for boundaries",
+        "url": "https://arxiv.org/abs/math/0612287",
+        "note": "Morgan 与 Vixie 已把边界的平坦范数和 L1 全变分联系起来，面积与体积的交易并非本栏新发明。"
+      },
+      {
+        "title": "Simplicial Flat Norm with Scale",
+        "url": "https://arxiv.org/abs/1105.5104",
+        "note": "Ibrahim、Krishnamoorthy 与 Vixie 已给出离散化、整数优化及特定条件下的线性规划算法；本栏只研究一个受限的三维二值实例。"
+      },
+      {
+        "title": "Robust and Efficient Surface Reconstruction From Range Data",
+        "url": "https://doi.org/10.1111/j.1467-8659.2009.01530.x",
+        "note": "Labatut 等在 2009 年已结合扫描可见性、Delaunay 四面体与图割重建表面；待验证的增量是显式报告尺度、体积修改与窄带误差，不能把图割加点云包装成新组合。"
+      }
+    ],
+    "reality_check": "细腿和毛刺都可能是面积大、体积小的东西；如果没有可靠观测帮你区分它们，优化器会非常正确地删掉你最想保住的那条腿。"
+  },
+  "papers": [
+    {
+      "domain": "ai",
+      "title": "webProgramBench: Can Coding Agents Reconstruct Live Applications from Scratch via Black-Box Interaction?",
+      "title_zh": "webProgramBench：只看运行中的应用，能把整套行为重做出来吗？",
+      "url": "https://arxiv.org/abs/2612.44359",
+      "authors": "Xuanwang Zhang、Yuteng Han、Xinyu Liu 等",
+      "one_liner": "界面像了，服务和数据还得接着验。",
+      "summary_zh": "这个基准让编码 Agent 只能与参考应用交互，再从零重建可部署版本，验收同时覆盖界面、服务和持久化，堵住只写前端假数据的捷径。40 个应用对应 14,302 项可执行测试；五个被测模型没有一个在任何应用上达到 95% 的测试通过率。它测的是完整行为重建，不能把这组结果直接当作日常修补代码的能力排名。",
+      "tags": [
+        "代码 Agent",
+        "软件评测"
+      ],
+      "hf_url": "https://huggingface.co/papers/2612.44359",
+      "upvotes": 22,
+      "affiliation": "Nanjing University"
+    },
+    {
+      "domain": "embodied",
+      "title": "DreamOne: Video-Only Dreaming Enables Self-Improving Unified World-Action Models",
+      "title_zh": "DreamOne：只靠想象视频，让世界—动作模型适应新任务",
+      "url": "https://arxiv.org/abs/2612.51192v1",
+      "authors": "Junyu Zhang、Mingtong Zhang、Runpei Dong 等",
+      "one_liner": "先把未来想对，再让动作跟着改。",
+      "summary_zh": "DreamOne 让同时生成视频与动作的模型先想象新任务的未来，再用视频理解能力挑出较成功的轨迹，拿这些视频做测试时微调。新增适配不需要动作标注或再次执行机器人，作者在仿真和 Franka 操作中报告了泛化改善。便宜监督的代价是评分器仍来自模型：视频看起来成功，和真实动作可靠之间还有一道检验。",
+      "tags": [
+        "世界模型",
+        "机器人适配"
+      ]
+    },
+    {
+      "domain": "embodied",
+      "title": "It Takes Two: Learning from Replayed Robot Failures via Proactive and Reactive Takeovers",
+      "title_zh": "RoboITT：失败重放两次，分别练预防和补救",
+      "url": "https://arxiv.org/abs/2612.51119v1",
+      "authors": "Zengyi Wo、Yukang Cao、Shiyu Zhang 等",
+      "one_liner": "失败轨迹里，接管的位置也是监督。",
+      "summary_zh": "RoboITT 把同一次失败分别重置到错误出现前和刚出现时，补上预防与恢复动作，再屏蔽重放片段及局部缺陷用于后训练。50 个 RoboTwin 2.0 任务中，两轮后 π0.5 的 Clean 成功率从 70.68% 升到 83.28%，Random 从 43.74% 升到 57.14%。真机五项任务也有提升，但状态重置、接管质量和额外纠正成本都是方法的一部分。",
+      "tags": [
+        "VLA",
+        "失败纠正"
+      ]
+    },
+    {
+      "domain": "ai",
+      "title": "ABForge: Advancing Experimental Reasoning in LLMs from Verification Targets to Controlled Ablation Design",
+      "title_zh": "ABForge：把消融目标与单变量对照设计分开训练",
+      "url": "https://arxiv.org/abs/2612.49973",
+      "authors": "Cai Xu、Zheyuan Yang、Yilun Zhao",
+      "one_liner": "消融实验，先得说清只改哪一项。",
+      "summary_zh": "ABForge 从论文恢复消融实验中省略的基线与协议，再让看过全文的审计器纠正生成器的实验方案，用这些轨迹训练 8B 模型。Ablation-Eval 共含 1,000 个标注实例，报告的 200 例子集上，目标识别从 45.8 提到 59.2，方案合成从 51.8 提到 67.8。评分改善支持它更会组织受控比较，至于提出的实验是否真能解释因果，还得落地执行。",
+      "tags": [
+        "科学推理",
+        "实验设计"
+      ],
+      "hf_url": "https://huggingface.co/papers/2612.49973",
+      "upvotes": 18
+    },
+    {
+      "domain": "ai",
+      "title": "Dropout Forcing: Unbiased Historical Regularization for Minute-Scale Video Generation",
+      "title_zh": "Dropout Forcing：训练时只丢历史 Value，减少长视频误差传递",
+      "url": "https://arxiv.org/abs/2612.49296",
+      "authors": "Zanwei Zhou、Yizhen Zhang、Xijun Wang 等",
+      "one_liner": "别让历史缓存把错误一路传下去。",
+      "summary_zh": "这项方法处理自回归长视频越生成越依赖坏历史的问题：训练时保留注意力的全部 Key，只随机丢弃历史 Value 并做缩放，每个去噪步重采掩码。这样保住固定注意力权重下输出的期望，避免直接删 Key 改掉归一化分母；训练后的模型在推理时也能裁减历史缓存。作者在 60 秒和 240 秒生成中报告质量改善及每块延迟降低 11.1%，这里的无偏不等于整段生成分布完全不变。",
+      "tags": [
+        "视频生成",
+        "历史缓存"
+      ],
+      "hf_url": "https://huggingface.co/papers/2612.49296",
+      "upvotes": 9
+    },
+    {
+      "domain": "quantum",
+      "title": "An atomic quantum processing architecture with streamed ancilla arrays",
+      "title_zh": "让辅助原子持续流过数据原子的量子处理架构",
+      "url": "https://arxiv.org/abs/2612.50999v1",
+      "authors": "Xiye Hu、Lintao Li、Zhubing Jia 等",
+      "one_liner": "量子门也可以追着运动中的原子做。",
+      "summary_zh": "研究让辅助量子比特以恒速经过静止的数据原子，在运动过程中完成控制、纠缠与测量，减少每次操作都停下来搬运的安排。原子速度为每秒 0.55 米时，团队演示了约 97% 以上保真度的双比特门和四原子 GHZ 纠缠态，还用扫描振镜把运动原子的荧光固定到相机位置。这里验证的是架构关键动作，距离持续纠错和大规模容错处理仍有门保真度及系统整合问题。",
+      "tags": [
+        "中性原子",
+        "量子硬件"
+      ]
+    },
+    {
+      "domain": "bio",
+      "title": "Deep generative modeling of protein-ligand induced fit with Riemannian diffusion bridges",
+      "title_zh": "Rifit：同时调整蛋白与小分子，预测诱导契合",
+      "url": "https://arxiv.org/abs/2612.49822v1",
+      "authors": "Hyeongwoo Kim、Seokhyun Moon、Woo Youn Kim",
+      "one_liner": "结合口袋也得给小分子让一点位置。",
+      "summary_zh": "Rifit 不先指定结合口袋，而是利用全蛋白残基与小分子原子的相互作用，在扩散生成中同时调整双方构象，模拟结合时互相让位的过程。回顾性测试里，排名第一且保持小分子化学身份、位置误差小于 2 埃的比例，在 PoseBusters 为 53.6%，在选定的 Runs N’ Poses 子集为 50.5%。这些是结构预测指标，不能替代实验结合证据；单链子集和真实复杂复合物也要分开看。",
+      "tags": [
+        "分子对接",
+        "蛋白构象"
+      ]
+    },
+    {
+      "domain": "chip",
+      "title": "Zhima Lake: A Configurable Out-of-Order LoongArch Processor Family with SMT for FPGAs",
+      "title_zh": "Zhima Lake：在 FPGA 上可配置的龙架构乱序处理器家族",
+      "url": "https://arxiv.org/abs/2612.51023v1",
+      "authors": "Junfeng Lu",
+      "one_liner": "先把处理器装进板子，再谈架构取舍。",
+      "summary_zh": "Zhima Lake 用一个硬件生成器提供四种四发射、32 位 LoongArch 处理器配置，覆盖单线程到双核、每核双线程，便于比较微架构改动的资源成本。含 512 KiB 二级缓存的单线程配置占 56,461 个查找表，四种配置都在同一款 Artix-7 板上跑起 Linux，单线程与四线程系统频率分别为 120 和 80 MHz。论文的部分跨处理器吞吐比较由仿真周期和布线时钟组合推算，不能与同板 CoreMark 的实测提升混为一谈。",
+      "tags": [
+        "FPGA",
+        "LoongArch",
+        "微架构"
+      ]
+    },
+    {
+      "domain": "ai4s",
+      "title": "A universal model for quasiparticle electronic structure",
+      "title_zh": "UniQSENet：学习跨材料的准粒子电子结构",
+      "url": "https://arxiv.org/abs/2612.50927v1",
+      "authors": "Si-Yu Wang、Xin-Gao Gong、Ji-Hui Yang",
+      "one_liner": "学准修正项，比复刻便宜近似更有用。",
+      "summary_zh": "常用密度泛函近似可能把半导体错判为金属；UniQSENet 学习更昂贵 GW 计算中的多体修正算子，而不只拟合原来的近似结果。训练数据含 17,169 个三维晶体，1,062 个未见晶体上报告准粒子能量平均绝对误差 81.2 毫电子伏，指定的 363 个半导体上带隙误差为 112.3 毫电子伏。它有望降低筛选成本，但这些是相对计算参照的误差，筛出的新带隙还需要进一步核验。",
+      "tags": [
+        "材料计算",
+        "电子结构"
+      ]
+    },
+    {
+      "domain": "energy",
+      "title": "No Training Required: Multiple Time Stepping with Field-blind Universal MLIPs for ab initio Molecular Dynamics of Electrified Interfaces",
+      "title_zh": "无需微调力场，用多时间步加速带电界面模拟",
+      "url": "https://arxiv.org/abs/2612.50715v1",
+      "authors": "Davide Tisi、Renata Sechi、Adem R. N. Aouichaoui 等",
+      "one_liner": "快力场跑小步，慢计算守住带电界面。",
+      "summary_zh": "这项方法把电极—水界面的原子运动拆成快慢两层：现成机器学习力场每 0.5 飞秒算快力，较贵的第一性原理计算隔较长时间校正力和电荷状态。金电极 Au(111)/水的测试中，外步长到 3 飞秒时最高约加速 5 倍，水结构与平均电荷等指标处于独立重复的波动范围内。力场本身不知道电极电势，所以慢层校正不能省；更换界面或继续放大步长，仍要重新检查能量与统计量。",
+      "tags": [
+        "电化学界面",
+        "分子动力学"
+      ]
+    }
+  ],
+  "repos": [
+    {
+      "domain": "ai",
+      "name": "firecrawl/firecrawl",
+      "url": "https://github.com/firecrawl/firecrawl",
+      "language": "TypeScript",
+      "stars": 228330,
+      "stars_today": "909",
+      "one_liner": "把网页抓下来只是第一步，能否稳定取到正文才费工。",
+      "summary_zh": "Firecrawl 把网页抓取、站点遍历与结构化提取放在一套接口里，适合给检索和 Agent 准备网页材料。仓库与官方文档能帮助核对输出格式和抓取边界；遇到动态页面、登录和托管服务差异，仍要用自己的样本验收。"
+    },
+    {
+      "domain": "ai",
+      "name": "AlexsJones/llmfit",
+      "url": "https://github.com/AlexsJones/llmfit",
+      "language": "Rust",
+      "stars": 42469,
+      "stars_today": "45",
+      "one_liner": "先估清机器能装什么，再花时间下权重。",
+      "summary_zh": "llmfit 检测 CPU、内存和 GPU，结合量化、上下文长度及运行后端筛选可运行模型，也能规划别的硬件配置。它把容量与速度估算展示出来，适合本地部署前做初筛；带宽模型的预测仍要拿真实工作负载校准。"
+    },
+    {
+      "domain": "ai",
+      "name": "OpenBMB/MiniCPM-o",
+      "url": "https://github.com/OpenBMB/MiniCPM-o",
+      "language": "Python",
+      "stars": 28368,
+      "stars_today": "362",
+      "one_liner": "实时多模态，先测打断和响应的整条链。",
+      "summary_zh": "MiniCPM-o 提供视觉、语音与实时交互模型及部署入口，适合做能边听边说、接收视频输入的本地助手。官方文档区分不同交互模式和推理后端；模型能加载只是起点，还要测连续会话的延迟、打断恢复及音视频同步。"
+    },
+    {
+      "domain": "ai",
+      "name": "google/osv-scanner",
+      "url": "https://github.com/google/osv-scanner",
+      "language": "Go",
+      "stars": 12628,
+      "stars_today": "144",
+      "one_liner": "把依赖树接上漏洞库，更新才知道该从哪改。",
+      "summary_zh": "OSV-Scanner 用项目依赖信息匹配 OSV 已知漏洞数据，覆盖多种语言与系统包生态，也提供修复建议相关能力。做模型服务和数据工具时，它适合进入依赖检查流程；发现已知依赖漏洞和证明业务代码安全，是两种不同的验收。"
+    },
+    {
+      "domain": "ai",
+      "name": "huggingface/speech-to-speech",
+      "url": "https://github.com/huggingface/speech-to-speech",
+      "language": "Python",
+      "stars": 14750,
+      "stars_today": "195",
+      "one_liner": "语音链路拆开，瓶颈才找得到。",
+      "summary_zh": "这个项目把语音活动检测、语音转写、语言模型与语音合成串成可替换的本地对话流水线，并提供流式服务入口。适合逐段比较识别质量和响应时延，或把现有语音客户端接到自托管后端；最终体验取决于各阶段协作和轮次判断。"
+    },
+    {
+      "domain": "ai",
+      "name": "hatchet-dev/hatchet",
+      "url": "https://github.com/hatchet-dev/hatchet",
+      "language": "Go",
+      "stars": 9131,
+      "stars_today": "309",
+      "one_liner": "长任务失败了，别让队列只剩一个报错。",
+      "summary_zh": "Hatchet 为后台任务和 Agent 工作流提供持久执行、重试与任务编排，便于追踪跨多个步骤的中间状态。适合需要故障后接续的异步服务；相较轻量消息队列，多出的状态管理也会带来资源和运维成本。"
+    },
+    {
+      "domain": "ai",
+      "name": "NVIDIA/SkillEvaluator",
+      "url": "https://github.com/NVIDIA/SkillEvaluator",
+      "language": "Python",
+      "stars": 5864,
+      "stars_today": "177",
+      "one_liner": "技能说明写得漂亮，还得看加上它以后任务做得怎样。",
+      "summary_zh": "SkillEvaluator 同时提供技能与插件的质量检查、安全扫描、兼容性核对，以及有无技能的行为对照评测。基础检查与实际任务效果属于不同层次；适合维护技能库的人把检查放进 CI，再用固定任务集确认收益，别只追一个静态总分。"
+    }
+  ],
+  "news": [
+    {
+      "domain": "ai",
+      "title_zh": "Plaud 确认部分录音、转写与 AI 摘要被未授权访问",
+      "url": "https://security.plaud.ai/notice",
+      "source": "Plaud 官方公告",
+      "summary_zh": "1 月 1 日报道所对应的官方公告称，公司 12 月 15 日发现云存储中的可疑活动，12 月 31 日确认部分客户工作区文件受影响。涉及部分录音、转写和 AI 摘要，公司称已关闭未授权访问并通知执法部门；尚无滥用证据，不等于文件没有被访问，受影响范围也不能推成所有用户。"
+    },
+    {
+      "domain": "ai",
+      "title_zh": "Anthropic 承认把会话等标题误传给反欺诈服务 Sift",
+      "url": "https://support.claude.com/en/articles/19350237-chat-titles-and-location-data-erroneously-shared-with-our-fraud-prevention-provider",
+      "source": "Anthropic 帮助中心",
+      "summary_zh": "Anthropic 的说明确认，聊天、项目和产物标题被意外发送给 Sift，部分情况下还涉及获准访问的手机位置，公司正修复并协作删除相关数据。官方称完整会话没有被分享，但标题可能逐字包含用户提示，因此只传标题仍可能暴露敏感内容。Sift 不用这些标题训练模型，是公告转述的服务商保证，不能当成已完成删除的证明。"
+    },
+    {
+      "domain": "ai",
+      "title_zh": "River 发布 2.66 万亿参数基础模型，活跃参数与存储成本要分开算",
+      "url": "https://river.ai/river-1-base",
+      "source": "River AI",
+      "summary_zh": "River 在 12 月 31 日发布 River-1-Base 开放权重，公布总参数 2.66 万亿、每个 token 按主要矩阵计算口径激活 528 亿，以及原生约百万 token 上下文。它采用高度稀疏的专家模型，但低活跃参数量不会让全部权重的存储负担一并消失；这也是基础模型发布，不能直接等同于成品聊天助手。训练效率和比较成绩来自团队自报，仍待独立复现。"
+    },
+    {
+      "domain": "ai",
+      "title_zh": "纽约州 RAISE 法案于 1 月 1 日生效，大模型安全披露进入执行期",
+      "url": "https://ag.ny.gov/press-release/2026/attorney-general-james-announces-creation-ai-safety-standards-enforcement-and",
+      "source": "纽约州总检察长办公室",
+      "summary_zh": "元旦科技法规盘点中的一项可核实变化是，纽约州 RAISE 法案于 2027 年 1 月 1 日生效，要求适用的大型前沿模型开发者公开安全措施并及时报告安全事件。州总检察长办公室此前已宣布由 ASSET 专组牵头执行；新的是法定生效节点，并非元旦才成立该专组。其他州的规则各有范围与日期，不能把这份盘点读成全国统一的新门槛。"
+    },
+    {
+      "domain": "ai",
+      "title_zh": "18 KiB 的 C99 语音检测器登上讨论榜，作者也列出了弱项",
+      "url": "https://arxiv.org/abs/2612.49265",
+      "source": "Hacker News / 作者论文",
+      "summary_zh": "1 月 1 日受到讨论的 code-vad 论文提交于 12 月 30 日：用约 18 KiB 的独立 C99 库，在 16 kHz 音频上逐个 10 毫秒帧判断有没有人在说话，不依赖神经网络运行时。它组合统计分类与时序状态模型，公开了开发集选择暴露，密封留出评测当时仍待完成；真实环境和多人声噪声指标也有落后于神经模型的部分。小体积和可审计是明确卖点，全面胜出尚无证据。"
+    },
+    {
+      "domain": "ai4s",
+      "title_zh": "数学家与 AI 工作坊公布长篇报告，先看具体文章再谈机器发现",
+      "url": "https://arxiv.org/abs/2612.50916v1",
+      "source": "Jane Street Math+AI Workshop 报告",
+      "summary_zh": "12 月 31 日提交的报告汇集 13 篇数学文章，来自 11 月 30 日至 12 月 11 日在纽约举行、18 位数学家参与的工作坊，方向包括代数几何与代数拓扑。前言还交代了项目动机和使用的技术，比只读 AI 发明奇怪数学的标题更便于核查。文章体裁各异，AI 在每项结果里承担了什么工作，应逐篇确认。"
+    },
+    {
+      "domain": "bio",
+      "title_zh": "细菌成分能拨动细胞时钟，作用信号还没被完全找出",
+      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC13104998/",
+      "source": "作者预印本 / 1 月 1 日研究报道",
+      "summary_zh": "1 月 1 日报道的 Mo 等人研究发现，多种细菌即使被热灭活，仍能改变培养细胞的昼夜节律；相应作者预印本早在 2026 年 4 月已公开。可溶性细菌成分会引起时钟蛋白 PER2 的变化，效应依细胞类型和刺激时机而异，常见免疫刺激物不能单独复现全部现象。实际感染中是否以同样方式改变整只动物的节律，仍是开放问题。"
+    },
+    {
+      "domain": "quantum",
+      "title_zh": "肥皂膜出现类似量子流体的波纹，可作宏观类比平台",
+      "url": "https://arstechnica.com/science/2027/01/exotic-quantum-vortexes-can-be-modeled-with-soap-bubbles/",
+      "source": "Ars Technica / Science Advances",
+      "summary_zh": "1 月 1 日的报道介绍了清华团队用激光扰动流动肥皂膜，观察类似量子流体的特定波纹与暗孤子。联系来自小振幅波动方程的相似性，肥皂膜仍有普通黏性，观察到的涡旋也不是量子涡旋。它适合提供可视的类比线索，不能据此声称实现了超流或量子计算。"
+    }
+  ],
+  "research_ideas": [
+    {
+      "domain": "ai",
+      "type": "repo",
+      "title": "给逐层 LoRA 做一份参数预算与遗忘审计报告",
+      "based_on": [
+        {
+          "title": "Where Should the LoRA Rank Go? Layer-wise Capacity Placement under Sequential Fine-Tuning",
+          "url": "https://arxiv.org/abs/2612.48685v1"
+        },
+        {
+          "title": "Hugging Face PEFT：LoRA 的 rank_pattern 与 alpha_pattern",
+          "url": "https://huggingface.co/docs/peft/developer_guides/lora"
+        }
+      ],
+      "why_now": "12 月 30 日的新比较固定约 590 万可训练参数，却看到顺序和层段不同会改变遗忘表现，单个模型与短任务还不足以形成普遍的分配建议。PEFT 已能逐层配秩，AdaLoRA 也早已研究动态预算分配；现在可做的增量，是把真实参数数、缩放和训练顺序一起查清的小工具。",
+      "feasibility": "使用已开放的 Qwen3-4B-Instruct-2507，4-bit 基座加 LoRA，序列长先限 1,024、微批量 1，预计一张 24 GB GPU 足够；显存是预算估计，首日实测。单人约 2 周，限定小规模顺序训练，不重训基座，也不依赖闭源评委。",
+      "route": [
+        "第 1–2 天跑通公开 4B 模型的本地推理与 PEFT 小批训练，读取真实模块维度，输出逐层可训练参数、alpha/r 缩放、优化器状态字节数，检查配置是否真的命中目标模块。",
+        "生成均匀、前段集中、后段集中三套配置；锁定相同目标矩阵与总参数数，对不能整除的层分配明确记录余数。主实验保持相同 alpha/r，并把固定 alpha 留作单独消融。",
+        "用不含测试样本的小型公开指令训练集和 GSM8K 训练集，各固定约两千例，跑两个训练顺序与两个种子，共十二次短跑；IFEval 与 GSM8K 测试集只用于阶段前后评分。",
+        "导出一张同时列初始分数、第一阶段、第二阶段、保留率、峰值显存和 GPU 时间的报告，并锁定数据切分及配置版本；工具先回答比较是否公平，再讨论哪个配置获益。"
+      ],
+      "risk": "若几乎所有配置都损伤初始能力，结论应是这套训练本身不合适；不能从零点几分的波动包装出新的秩分配算法。"
+    },
+    {
+      "domain": "ai",
+      "type": "paper",
+      "title": "训练位姿有无测试图像参与，会不会改变高斯剪枝的优劣顺序？",
+      "based_on": [
+        {
+          "title": "What Honest Evaluation Changes in Few-View Gaussian Splatting: Poses, Protocols and Geometry",
+          "url": "https://arxiv.org/abs/2612.47553v1"
+        },
+        {
+          "title": "LightGaussian: Unbounded 3D Gaussian Compression with 15x Reduction and 200+ FPS",
+          "url": "https://arxiv.org/abs/2311.17245"
+        }
+      ],
+      "why_now": "12 月 30 日的受控研究指出，训练相机位姿若由全部图像共同估计，会掩盖少视图重建的难度。LightGaussian 等工作早已做过剪枝与压缩；这里检验的是位姿协议会不会改变相同压缩预算下的方法排序，尚需实际实验确认。",
+      "feasibility": "用公开 LLFF 小场景、官方 3DGS 实现和两种简单剪枝评分，不依赖新论文未确认发布的权重。图像先降至长边约 800 像素，限制高斯数和训练步数，预计一张 24 GB GPU、单人 2–3 周；不做大模型预训练。",
+      "route": [
+        "第 1–2 天在一个 LLFF 场景固定九张训练图，跑通官方 3DGS 与按不透明度排序的后处理剪枝，先获得可重复的渲染、模型字节数和峰值显存。",
+        "建立全部图像参与估计与仅训练图像估计两套训练位姿，用训练相机估计相似变换对齐坐标；固定同一训练点云初始化和随机种子。评测相机只向冻结的训练地图定位，不回写训练几何，定位失败样本单列并报告比例。",
+        "在两种协议下比较完整模型、不透明度剪枝、仅用训练视图计算贡献的剪枝，后两者都保留 50% 与 30% 高斯；固定是否微调及其预算，不把测试视图用于打分或恢复训练。",
+        "扩到三个场景、至少两个种子，报告相对各自完整模型的 PSNR、LPIPS 降幅和方法排序，并列出失败重建、磁盘字节数及渲染耗时；先区分位姿造成的绝对掉分与压缩引入的额外损失。"
+      ],
+      "risk": "训练图太少可能连坐标对齐和测试相机定位都不稳，届时应报告协议的失败率，不能只挑能重建的场景来宣称某种剪枝更鲁棒。"
+    }
+  ]
+}
